@@ -2,6 +2,7 @@
 
 | # | Slug | Status | Date | Summary |
 |---|------|--------|------|---------|
+| 007 | [word-chain-practice](007-word-chain-practice.md) | draft (owner direction) | 2026-12-10 | Replaces the single blend card with letter-based word chains, makes “Try again” a real second try, rests skipped cards for 3 days, and allows unreviewed letter recordings for the owner's family only. |
 | 006 | [caregiver-ready-phonemic-awareness](006-caregiver-ready-phonemic-awareness.md) | approved (adversarial round 3) | 2026-07-11 | Replaces specialist shorthand in phonemic-awareness practice with a validated adult script, child task, and expected answer; preserves legacy saved-card fallback and adds family/educator review gates. Bead: `rw-gmi`. |
 | 005 | [production-operator-capabilities](005-production-operator-capabilities.md) | approved (adversarial round 3) | 2026-07-11 | Adds a fail-closed, server-authoritative `operator_tools` capability shared by `/auth/me`, Diagnostics, and Audio catalog, with the production operator designated by Worker secret. Bead: `rw-r6r`; ADR: [003](../adrs/003-server-authoritative-guardian-capabilities.md). |
 | 004 | [family-device-guardian-experience](004-family-device-guardian-experience.md) | approved (adversarial round 3) | 2026-07-11 | Mobile Reader's Way shell, redirect-and-confirm student creation, and a touch-safe practice exit that preserves the active card. Beads: `rw-arr`, `rw-cwm`, `rw-a92`. |

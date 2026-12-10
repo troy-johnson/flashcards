@@ -87,7 +87,7 @@ describe("loadSchedulerContent", () => {
     // Representative live items across every category are indexed.
     expect(ids).toEqual(
       expect.arrayContaining([
-        "pa_k_u1_blend_at",
+        "pa_k_u1_chain_short_a_01",
         "phonics_k_u1_short_a_mat",
         "phonics_k_u2_o_dog",
         "phonics_1_u1_short_i_bit",
@@ -109,13 +109,14 @@ describe("loadSchedulerContent", () => {
       "phonics_k_u1_short_a_mat"
     ]);
     expect(content.itemsBySkill["pa_k_u1_blend_two_sound"]?.map((i) => i.item_id)).toEqual([
-      "pa_k_u1_blend_at"
+      "pa_k_u1_chain_short_a_01",
+      "pa_k_u1_chain_short_a_02"
     ]);
   });
 
   it("normalizes item text as text ?? prompt ?? item_id", () => {
     // item with prompt only falls back to prompt
-    expect(content.itemsById["pa_k_u1_blend_at"]?.text).toBe("Blend /a/ and /t/.");
+    expect(content.itemsById["pa_k_u1_chain_short_a_01"]?.text).toBe("Build words: at, am, Sam, sat, mat, map.");
     // item with text uses text directly
     expect(content.itemsById["phonics_k_u1_short_a_mat"]?.text).toBe("mat");
   });
@@ -149,14 +150,14 @@ describe("loadSchedulerContent", () => {
   });
 
   it("derives card kind from the skill-id prefix (002i D1)", () => {
-    expect(content.itemsById["pa_k_u1_blend_at"]?.kind).toBe("pa");
+    expect(content.itemsById["pa_k_u1_chain_short_a_01"]?.kind).toBe("pa");
     expect(content.itemsById["phonics_k_u1_short_a_mat"]?.kind).toBe("phonics");
     expect(content.itemsById["heart_k_u1_the"]?.kind).toBe("heart");
     expect(content.itemsById["fluency_k_u1_sam_sat"]?.kind).toBe("fluency");
   });
 
   it("preserves answer and heart-part fields on normalized items", () => {
-    expect(content.itemsById["pa_k_u1_blend_at"]?.answer).toBe("at");
+    expect(content.itemsById["pa_k_u1_chain_short_a_01"]?.answer).toBe("at, am, Sam, sat, mat, map");
     expect(content.itemsById["heart_k_u1_the"]?.regular_parts).toEqual(["th"]);
     expect(content.itemsById["heart_k_u1_the"]?.irregular_parts).toEqual(["e"]);
   });
@@ -183,12 +184,12 @@ describe("loadSchedulerContent", () => {
   });
 
   it("preserves authored caregiver and child PA instructions during normalization", () => {
-    const item = content.itemsById["pa_k_u1_blend_at"];
+    const item = content.itemsById["pa_k_u1_chain_short_a_01"];
     expect(item?.guardian_script).toBe(
-      "Say, ‘/a/ /t/.’ Stretch /a/ slightly, then say /t/ right after it."
+      "Slide under the letters and say the word without stopping: ‘aaat, at.’ Then your child tries."
     );
     expect(item?.student_task).toBe(
-      "Your child puts the sounds together and says the word."
+      "Your child slides a finger under the letters and reads each word."
     );
   });
 

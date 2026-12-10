@@ -18,6 +18,9 @@ export type Unit = {
   skill_ids: string[];
 };
 
+/** One word in a chain: what the adult says stretched, and one sound per letter. */
+export type ChainStep = { text: string; say: string; sound_ids: string[] };
+
 /** A seed item as authored: `text` may be absent, with `prompt` as a fallback. */
 type RawItem = {
   item_id: string;
@@ -27,6 +30,8 @@ type RawItem = {
   answer?: string;
   guardian_script?: string;
   student_task?: string;
+  /** Word chain (spec 007): the words in order, each one letter from the last. */
+  chain?: ChainStep[];
   /** Sole TTS pronunciation override (003a): spoken form when it differs from `text`. */
   speech_text?: string;
   audio_id?: string;

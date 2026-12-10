@@ -1,4 +1,4 @@
-import { loadSchedulerContent, type CardKind, type SchedulerContent, type SchedulerItem } from "./content";
+import { loadSchedulerContent, type CardKind, type ChainStep, type SchedulerContent, type SchedulerItem } from "./content";
 import { evaluateReviewSkill, type ReviewAttempt } from "./review";
 
 /**
@@ -36,6 +36,8 @@ export type PlanCard = {
   guardian_script?: string;
   /** PA: exact child-facing task authored in content. */
   student_task?: string;
+  /** Word chain (spec 007): the words in order, each one letter from the last. */
+  chain?: ChainStep[];
   /** Heart words: decodable parts. */
   regular_parts?: string[];
   /** Heart words: parts that must be remembered ("the heart"). */
@@ -82,6 +84,32 @@ function bucketOf(c: Candidate, now: string): Bucket | null {
   if (m.streak === 0 && m.last_seen_at != null) return "missed";
   if (m.level >= 3) return "review";
   return "active";
+}
+
+/** A chain counts as learned, and unlocks the next one in its skill, at this level. */
+const CHAIN_LEARNED_LEVEL = 2;
+
+/**
+ * Word chains are long activities, so a skill offers at most one per plan, in
+ * authored order. A later chain stays locked until every earlier one is learned;
+ * otherwise skipping a chain would only bring up its sibling the next day.
+ */
+function withOneChain(
+  items: SchedulerItem[],
+  itemMastery: Record<string, MasteryState>,
+  now: string
+): SchedulerItem[] {
+  let chosen: string | undefined;
+  for (const item of items) {
+    if (!item.chain) continue;
+    const mastery = itemMastery[item.item_id];
+    if (isDue(mastery, now)) {
+      chosen = item.item_id;
+      break;
+    }
+    if ((mastery?.level ?? 0) < CHAIN_LEARNED_LEVEL) break;
+  }
+  return items.filter((item) => !item.chain || item.item_id === chosen);
 }
 
 /** due_at asc → level asc → last_seen_at asc → scope order; new items sort after seen ones. */
@@ -141,6 +169,7 @@ const toCard = (item: SchedulerItem): PlanCard => ({
   ...(item.answer !== undefined && { answer: item.answer }),
   ...(item.guardian_script !== undefined && { guardian_script: item.guardian_script }),
   ...(item.student_task !== undefined && { student_task: item.student_task }),
+  ...(item.chain !== undefined && { chain: item.chain }),
   ...(item.regular_parts !== undefined && { regular_parts: item.regular_parts }),
   ...(item.irregular_parts !== undefined && { irregular_parts: item.irregular_parts }),
   ...(item.speech_text !== undefined && { speech_text: item.speech_text })
@@ -191,7 +220,7 @@ export function buildPracticePlan(
   const buckets: Record<Bucket, Candidate[]> = { active: [], review: [], missed: [] };
   let scopeIndex = 0;
   for (const skillId of selectedSkillIds) {
-    for (const item of content.itemsBySkill[skillId] ?? []) {
+    for (const item of withOneChain(content.itemsBySkill[skillId] ?? [], input.itemMastery, input.now)) {
       const candidate: Candidate = { item, mastery: input.itemMastery[item.item_id], scopeIndex };
       scopeIndex += 1;
       const bucket = bucketOf(candidate, input.now);

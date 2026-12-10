@@ -306,6 +306,14 @@ describe("play and drill routes", () => {
       container.querySelector("button")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
       await flush();
     });
+    if (result === "incorrect") {
+      // The first "Try again" only offers a second try; it saves nothing.
+      await act(async () => {
+        container.querySelector<HTMLButtonElement>("button[data-second-try]")!.click();
+        await flush();
+      });
+      expect(scoreAttempt).not.toHaveBeenCalled();
+    }
 
     await act(async () => {
       container.querySelector(`button[data-result="${hook}"]`)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));

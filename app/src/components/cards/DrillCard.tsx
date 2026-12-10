@@ -4,6 +4,7 @@ import { createPlaybackController, type PlaybackController } from "../../audio/p
 import { CardShell } from "./CardShell";
 import { cardCopy } from "./cardCopy";
 import { splitHeartParts } from "./heartParts";
+import { WordChainCard } from "./WordChainCard";
 
 export type DrillCardProps = {
   card: PracticeCard;
@@ -13,15 +14,8 @@ export type DrillCardProps = {
 
 const practicePlayback = createPlaybackController();
 
-function PracticeAudioButton({
-  card,
-  label,
-  playback
-}: {
-  card: PracticeCard;
-  label: "Hear this word" | "Hear this sentence";
-  playback: PlaybackController;
-}) {
+/** Whole-item text-to-speech, shared by the Hear button and the second try. */
+function usePracticeAudio(card: PracticeCard, playback: PlaybackController) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
@@ -47,6 +41,17 @@ function PracticeAudioButton({
     setBusy(false);
   };
 
+  return { busy, error, play };
+}
+
+function PracticeAudioButton({
+  label,
+  audio
+}: {
+  label: "Hear this word" | "Hear this sentence";
+  audio: ReturnType<typeof usePracticeAudio>;
+}) {
+  const { busy, error, play } = audio;
   return (
     <div className="practice-audio">
       <button
@@ -69,7 +74,7 @@ function PhonemicAwarenessCard({ card, onScore }: DrillCardProps) {
   const hasRoleInstructions = card.guardian_script && card.student_task;
 
   return (
-    <CardShell label="Phonemic awareness practice card" eyebrow={cardCopy.pa.eyebrow} onScore={onScore}>
+    <CardShell label="Phonemic awareness practice card" eyebrow={cardCopy.pa.eyebrow} onScore={onScore} secondTryHint={cardCopy.secondTry.adult}>
       {hasRoleInstructions ? (
         <div className="pa-role-instructions">
           <section className="pa-role-instruction">
@@ -95,9 +100,16 @@ function PhonemicAwarenessCard({ card, onScore }: DrillCardProps) {
 
 /** Heart word: regular parts read normally; irregular parts get the heart treatment (002i D4). */
 function HeartWordCard({ card, onScore, playback = practicePlayback }: DrillCardProps) {
+  const audio = usePracticeAudio(card, playback);
   const segments = splitHeartParts(card.text, card.irregular_parts ?? []);
   return (
-    <CardShell label="Heart word practice card" eyebrow={cardCopy.heart.eyebrow} onScore={onScore}>
+    <CardShell
+      label="Heart word practice card"
+      eyebrow={cardCopy.heart.eyebrow}
+      onScore={onScore}
+      secondTryHint={cardCopy.secondTry.listen}
+      onSecondTry={() => void audio.play()}
+    >
       <div className="card-word">
         {segments
           ? segments.map((seg, i) =>
@@ -109,31 +121,40 @@ function HeartWordCard({ card, onScore, playback = practicePlayback }: DrillCard
             )
           : card.text}
       </div>
-      <PracticeAudioButton key={card.item_id} card={card} label="Hear this word" playback={playback} />
+      <PracticeAudioButton label="Hear this word" audio={audio} />
     </CardShell>
   );
 }
 
 /** Fluency: a short decodable sentence, read aloud and guardian-scored. */
 function FluencyCard({ card, onScore, playback = practicePlayback }: DrillCardProps) {
+  const audio = usePracticeAudio(card, playback);
   return (
-    <CardShell label="Fluency practice card" eyebrow={cardCopy.fluency.eyebrow} onScore={onScore}>
+    <CardShell
+      label="Fluency practice card"
+      eyebrow={cardCopy.fluency.eyebrow}
+      onScore={onScore}
+      secondTryHint={cardCopy.secondTry.listenSentence}
+      onSecondTry={() => void audio.play()}
+    >
       <div className="card-sentence">{card.text}</div>
-      <PracticeAudioButton
-        key={card.item_id}
-        card={card}
-        label="Hear this sentence"
-        playback={playback}
-      />
+      <PracticeAudioButton label="Hear this sentence" audio={audio} />
     </CardShell>
   );
 }
 
 function PhonicsCard({ card, onScore, playback = practicePlayback }: DrillCardProps) {
+  const audio = usePracticeAudio(card, playback);
   return (
-    <CardShell label="Phonics practice card" eyebrow={cardCopy.phonics.eyebrow} onScore={onScore}>
+    <CardShell
+      label="Phonics practice card"
+      eyebrow={cardCopy.phonics.eyebrow}
+      onScore={onScore}
+      secondTryHint={cardCopy.secondTry.listen}
+      onSecondTry={() => void audio.play()}
+    >
       <div className="card-word">{card.text}</div>
-      <PracticeAudioButton key={card.item_id} card={card} label="Hear this word" playback={playback} />
+      <PracticeAudioButton label="Hear this word" audio={audio} />
     </CardShell>
   );
 }
@@ -143,14 +164,17 @@ function PhonicsCard({ card, onScore, playback = practicePlayback }: DrillCardPr
  * 002i carry no `kind` and render as phonics (the pre-002i behavior).
  */
 export function DrillCard({ card, onScore, playback }: DrillCardProps) {
+  // Keyed by item so the second try and audio state never carry to the next card.
+  const key = card.item_id;
   switch (card.kind ?? "phonics") {
     case "pa":
-      return <PhonemicAwarenessCard card={card} onScore={onScore} />;
+      if (card.chain?.length) return <WordChainCard key={key} card={card} chain={card.chain} onScore={onScore} playback={playback} />;
+      return <PhonemicAwarenessCard key={key} card={card} onScore={onScore} />;
     case "heart":
-      return <HeartWordCard card={card} onScore={onScore} playback={playback} />;
+      return <HeartWordCard key={key} card={card} onScore={onScore} playback={playback} />;
     case "fluency":
-      return <FluencyCard card={card} onScore={onScore} playback={playback} />;
+      return <FluencyCard key={key} card={card} onScore={onScore} playback={playback} />;
     default:
-      return <PhonicsCard card={card} onScore={onScore} playback={playback} />;
+      return <PhonicsCard key={key} card={card} onScore={onScore} playback={playback} />;
   }
 }

@@ -343,6 +343,144 @@ describe("DrillCard mode rendering (002i rw-qjk)", () => {
   });
 });
 
+describe("second try and word chain (spec 007)", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.useRealTimers();
+  });
+
+  const makePlayback = (): PlaybackController => ({
+    play: vi.fn(async () => ({ status: "completed" as const })),
+    cancel: vi.fn()
+  });
+  const button = (name: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>("button")].find(
+      (b) => b.textContent === name || b.getAttribute("aria-label") === name
+    );
+  const click = async (name: string) => {
+    await act(async () => {
+      button(name)!.click();
+      await Promise.resolve();
+    });
+  };
+  const render = async (card: PracticeCard, onScore: (r: string) => void | Promise<void>, playback = makePlayback()) => {
+    await act(async () => {
+      root.render(<DrillCard card={card} onScore={onScore as never} playback={playback} />);
+    });
+    return playback;
+  };
+
+  const chainCard: PracticeCard = {
+    skill_id: "pa_k_u1_blend_two_sound",
+    item_id: "chain",
+    text: "Build words: at, am, Sam.",
+    kind: "pa",
+    answer: "at, am, Sam",
+    chain: [
+      { text: "at", say: "aaat", sound_ids: ["sound_short_a", "sound_t"] },
+      { text: "am", say: "aaammm", sound_ids: ["sound_short_a", "sound_m"] },
+      { text: "Sam", say: "sssaaammm", sound_ids: ["sound_s", "sound_short_a", "sound_m"] }
+    ]
+  };
+  const word = () => [...container.querySelectorAll(".chain-tile")].map((t) => t.textContent).join("");
+
+  it("Try again plays the word and keeps the card; the second answer is the one saved", async () => {
+    const onScore = vi.fn();
+    const playback = await render({ skill_id: "phonics_k", item_id: "mat", text: "mat", kind: "phonics" }, onScore);
+    await click("Try again");
+    expect(onScore).not.toHaveBeenCalled();
+    expect(playback.play).toHaveBeenCalledWith({ kind: "tts", text: "mat" });
+    expect(button("Try again")).toBeUndefined();
+    await click("Not yet");
+    expect(onScore.mock.calls).toEqual([["incorrect"]]);
+  });
+
+  it("resets the second try when the next card arrives", async () => {
+    await render({ skill_id: "phonics_k", item_id: "mat", text: "mat", kind: "phonics" }, vi.fn());
+    await click("Try again");
+    await render({ skill_id: "phonics_k", item_id: "sat", text: "sat", kind: "phonics" }, vi.fn());
+    expect(button("Try again")).toBeDefined();
+  });
+
+  it("walks the chain, marks the new letter, and saves one result at the end", async () => {
+    const onScore = vi.fn();
+    await render(chainCard, onScore);
+    expect(word()).toBe("at");
+    await click("Read it");
+    expect(word()).toBe("am");
+    expect([...container.querySelectorAll(".chain-tile.is-new")].map((t) => t.textContent)).toEqual(["m"]);
+    await click("Read it");
+    expect([...container.querySelectorAll(".chain-tile.is-new")].map((t) => t.textContent)).toEqual(["S"]);
+    expect(onScore).not.toHaveBeenCalled();
+    await click("Read it");
+    expect(onScore.mock.calls).toEqual([["correct"]]);
+  });
+
+  it("tells the adult what to say, and needing help on two words saves a miss", async () => {
+    const onScore = vi.fn();
+    await render(chainCard, onScore);
+    await click("Show how");
+    expect(container.textContent).toContain("“aaat, at”");
+    await click("Show how"); // asking twice for one word still counts as one
+    await click("Read it");
+    await click("Show how");
+    await click("Read it");
+    await click("Read it");
+    expect(onScore.mock.calls).toEqual([["incorrect"]]);
+  });
+
+  it("still saves correct when only one word needed help", async () => {
+    const onScore = vi.fn();
+    await render(chainCard, onScore);
+    await click("Show how");
+    for (let i = 0; i < 3; i++) await click("Read it");
+    expect(onScore.mock.calls).toEqual([["correct"]]);
+  });
+
+  it("skips the whole activity, and a failed save can be retried", async () => {
+    const onScore = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+    await render(chainCard, onScore);
+    await click("Skip this activity");
+    await act(async () => { await flush(); });
+    await click("Skip this activity");
+    expect(onScore).toHaveBeenCalledTimes(2);
+    expect(onScore).toHaveBeenLastCalledWith("skipped");
+  });
+
+  it("plays letter sounds on tap and during Show how only when the server sent them", async () => {
+    const silent = await render(chainCard, vi.fn());
+    expect(button("Hear the sound for a")).toBeUndefined();
+    await click("Show how");
+    expect(silent.play).not.toHaveBeenCalled();
+
+    vi.useFakeTimers();
+    const playback = await render(
+      { ...chainCard, item_id: "chain2", letter_sounds: { a: "/audio/generated/a.m4a", t: "/audio/generated/t.m4a" } },
+      vi.fn()
+    );
+    await click("Hear the sound for t");
+    expect(playback.play).toHaveBeenLastCalledWith({ kind: "recorded", src: "/audio/generated/t.m4a" });
+    await click("Show how");
+    expect(playback.play).toHaveBeenLastCalledWith({ kind: "recorded", src: "/audio/generated/a.m4a" });
+    await act(async () => { vi.advanceTimersByTime(800); });
+    expect(playback.play).toHaveBeenLastCalledWith({ kind: "recorded", src: "/audio/generated/t.m4a" });
+    const calls = (playback.play as ReturnType<typeof vi.fn>).mock.calls.length;
+    await click("Read it");
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect((playback.play as ReturnType<typeof vi.fn>).mock.calls.length).toBe(calls); // moving on stops the demo
+  });
+});
+
 describe("splitHeartParts", () => {
   it("splits interleaved regular/irregular segments left to right", () => {
     expect(splitHeartParts("said", ["ai"])).toEqual([

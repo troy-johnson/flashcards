@@ -57,4 +57,12 @@ describe("evaluateReviewSkill", () => {
     expect(result.automaticity).toBe(0);
     expect(result.reviewPassed).toBe(true);
   });
+
+  it("ignores skips: a skip is not evidence for or against the skill (spec 007)", () => {
+    const skip = attempt("skipped", 500);
+    const result = evaluateReviewSkill([skip, correct(), correct(), skip, correct(), correct()]);
+    expect(result.sampleSize).toBe(4);
+    expect(result.reviewPassed).toBe(true);
+    expect(evaluateReviewSkill([skip, skip, skip, skip]).reviewPassed).toBe(false);
+  });
 });

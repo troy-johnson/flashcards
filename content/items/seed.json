@@ -5,7 +5,132 @@
     "prompt": "Blend /a/ and /t/.",
     "answer": "at",
     "guardian_script": "Say, ‘/a/ /t/.’ Stretch /a/ slightly, then say /t/ right after it.",
-    "student_task": "Your child puts the sounds together and says the word."
+    "student_task": "Your child puts the sounds together and says the word.",
+    "deprecated": true
+  },
+  {
+    "item_id": "pa_k_u1_chain_short_a_01",
+    "skill_id": "pa_k_u1_blend_two_sound",
+    "prompt": "Build words: at, am, Sam, sat, mat, map.",
+    "answer": "at, am, Sam, sat, mat, map",
+    "guardian_script": "Slide under the letters and say the word without stopping: ‘aaat, at.’ Then your child tries.",
+    "student_task": "Your child slides a finger under the letters and reads each word.",
+    "chain": [
+      {
+        "text": "at",
+        "say": "aaat",
+        "sound_ids": [
+          "sound_short_a",
+          "sound_t"
+        ]
+      },
+      {
+        "text": "am",
+        "say": "aaammm",
+        "sound_ids": [
+          "sound_short_a",
+          "sound_m"
+        ]
+      },
+      {
+        "text": "Sam",
+        "say": "sssaaammm",
+        "sound_ids": [
+          "sound_s",
+          "sound_short_a",
+          "sound_m"
+        ]
+      },
+      {
+        "text": "sat",
+        "say": "sssaaat",
+        "sound_ids": [
+          "sound_s",
+          "sound_short_a",
+          "sound_t"
+        ]
+      },
+      {
+        "text": "mat",
+        "say": "mmmaaat",
+        "sound_ids": [
+          "sound_m",
+          "sound_short_a",
+          "sound_t"
+        ]
+      },
+      {
+        "text": "map",
+        "say": "mmmaaap",
+        "sound_ids": [
+          "sound_m",
+          "sound_short_a",
+          "sound_p"
+        ]
+      }
+    ]
+  },
+  {
+    "item_id": "pa_k_u1_chain_short_a_02",
+    "skill_id": "pa_k_u1_blend_two_sound",
+    "prompt": "Build words: am, at, pat, sat, sap, tap.",
+    "answer": "am, at, pat, sat, sap, tap",
+    "guardian_script": "Slide under the letters and say the word without stopping: ‘aaammm, am.’ Then your child tries.",
+    "student_task": "Your child slides a finger under the letters and reads each word.",
+    "chain": [
+      {
+        "text": "am",
+        "say": "aaammm",
+        "sound_ids": [
+          "sound_short_a",
+          "sound_m"
+        ]
+      },
+      {
+        "text": "at",
+        "say": "aaat",
+        "sound_ids": [
+          "sound_short_a",
+          "sound_t"
+        ]
+      },
+      {
+        "text": "pat",
+        "say": "paaat",
+        "sound_ids": [
+          "sound_p",
+          "sound_short_a",
+          "sound_t"
+        ]
+      },
+      {
+        "text": "sat",
+        "say": "sssaaat",
+        "sound_ids": [
+          "sound_s",
+          "sound_short_a",
+          "sound_t"
+        ]
+      },
+      {
+        "text": "sap",
+        "say": "sssaaap",
+        "sound_ids": [
+          "sound_s",
+          "sound_short_a",
+          "sound_p"
+        ]
+      },
+      {
+        "text": "tap",
+        "say": "taaap",
+        "sound_ids": [
+          "sound_t",
+          "sound_short_a",
+          "sound_p"
+        ]
+      }
+    ]
   },
   {
     "item_id": "phonics_k_u1_short_a_cat",

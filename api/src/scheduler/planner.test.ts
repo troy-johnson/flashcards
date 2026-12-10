@@ -117,7 +117,9 @@ describe("buildPracticePlan — selection layer (002i D2)", () => {
     // 16 scope-order items as a SET (interleaving reorders within the plan).
     const order = loadSchedulerContent().units.flatMap((u) => u.skill_ids);
     const content = loadSchedulerContent();
-    const scopeItems = order.flatMap((s) => content.itemsBySkill[s] ?? []).map((i) => i.item_id);
+    // The second word chain is locked for a new student (spec 007).
+    const scopeItems = order.flatMap((s) => content.itemsBySkill[s] ?? []).map((i) => i.item_id)
+      .filter((id) => id !== "pa_k_u1_chain_short_a_02");
     expect([...plan.cards.map((c) => c.item_id)].sort()).toEqual(scopeItems.slice(0, 16).sort());
 
     for (const card of plan.cards) {
@@ -127,9 +129,9 @@ describe("buildPracticePlan — selection layer (002i D2)", () => {
   });
 
   it("excludes a mastered item until its due_at, then brings it back via review", () => {
-    const itemMastery = { pa_k_u1_blend_at: mastered(IN_FOUR_DAYS) };
+    const itemMastery = { pa_k_u1_chain_short_a_01: mastered(IN_FOUR_DAYS) };
     const today = buildPracticePlan({ grade: "K", ...emptyState, itemMastery });
-    expect(today.cards.map((c) => c.item_id)).not.toContain("pa_k_u1_blend_at");
+    expect(today.cards.map((c) => c.item_id)).not.toContain("pa_k_u1_chain_short_a_01");
 
     const afterDue = buildPracticePlan({
       grade: "K",
@@ -137,7 +139,7 @@ describe("buildPracticePlan — selection layer (002i D2)", () => {
       itemMastery,
       now: "2026-07-09T12:00:00.000Z"
     });
-    expect(afterDue.cards.map((c) => c.item_id)).toContain("pa_k_u1_blend_at");
+    expect(afterDue.cards.map((c) => c.item_id)).toContain("pa_k_u1_chain_short_a_01");
   });
 
   it("resurfaces a missed item next session via the missed bucket", () => {
@@ -238,16 +240,16 @@ describe("buildPracticePlan — selection layer (002i D2)", () => {
     const input = {
       grade: "K",
       ...emptyState,
-      itemMastery: { pa_k_u1_blend_at: missed(), heart_k_u1_the: mastered(YESTERDAY) }
+      itemMastery: { pa_k_u1_chain_short_a_01: missed(), heart_k_u1_the: mastered(YESTERDAY) }
     };
     expect(buildPracticePlan(input)).toEqual(buildPracticePlan(input));
   });
 
   it("carries kind, answer, and heart parts on plan cards (002i D3)", () => {
     const plan = buildPracticePlan({ grade: "K", ...emptyState });
-    const pa = plan.cards.find((c) => c.item_id === "pa_k_u1_blend_at");
+    const pa = plan.cards.find((c) => c.item_id === "pa_k_u1_chain_short_a_01");
     expect(pa?.kind).toBe("pa");
-    expect(pa?.answer).toBe("at");
+    expect(pa?.answer).toBe("at, am, Sam, sat, mat, map");
 
     const heart = plan.cards.find((c) => c.kind === "heart");
     expect(heart).toBeDefined();
@@ -261,18 +263,35 @@ describe("buildPracticePlan — selection layer (002i D2)", () => {
 
   it("carries authored caregiver and child instructions only on their canonical PA card", () => {
     const plan = buildPracticePlan({ grade: "K", ...emptyState });
-    const pa = plan.cards.find((c) => c.item_id === "pa_k_u1_blend_at");
+    const pa = plan.cards.find((c) => c.item_id === "pa_k_u1_chain_short_a_01");
     expect(pa?.guardian_script).toBe(
-      "Say, ‘/a/ /t/.’ Stretch /a/ slightly, then say /t/ right after it."
+      "Slide under the letters and say the word without stopping: ‘aaat, at.’ Then your child tries."
     );
     expect(pa?.student_task).toBe(
-      "Your child puts the sounds together and says the word."
+      "Your child slides a finger under the letters and reads each word."
     );
 
     const unrelated = plan.cards.find((c) => c.item_id === "phonics_k_u1_short_a_mat");
     expect(unrelated).toBeDefined();
     expect(unrelated && "guardian_script" in unrelated).toBe(false);
     expect(unrelated && "student_task" in unrelated).toBe(false);
+  });
+
+  it("plans at most one word chain per session and carries its words (spec 007)", () => {
+    const plan = buildPracticePlan({ grade: "K", ...emptyState });
+    const chains = plan.cards.filter((c) => c.chain);
+    expect(chains).toHaveLength(1);
+    expect(chains[0]?.chain?.[0]).toEqual({ text: "at", say: "aaat", sound_ids: ["sound_short_a", "sound_t"] });
+    expect(plan.cards).toHaveLength(16); // the held-back chain leaves no gap
+  });
+
+  it("holds the next word chain until the one before it is learned (spec 007)", () => {
+    const chainIds = (state: MasteryState) =>
+      buildPracticePlan({ grade: "K", ...emptyState, itemMastery: { pa_k_u1_chain_short_a_01: state } })
+        .cards.filter((c) => c.chain).map((c) => c.item_id);
+    // Skipped and resting: the sibling must not take its place.
+    expect(chainIds({ level: 0, streak: 0, due_at: IN_FOUR_DAYS, last_seen_at: YESTERDAY })).toEqual([]);
+    expect(chainIds({ level: 2, streak: 2, due_at: IN_FOUR_DAYS, last_seen_at: YESTERDAY })).toEqual(["pa_k_u1_chain_short_a_02"]);
   });
 
   it("propagates item speech_text onto plan cards, omitting it when absent (003a Task 5)", () => {
@@ -329,11 +348,11 @@ describe("buildPracticePlan — selection layer (002i D2)", () => {
     const plan = buildPracticePlan({
       grade: "1",
       skillMastery: {},
-      itemMastery: { pa_k_u1_blend_at: missed() },
+      itemMastery: { pa_k_u1_chain_short_a_01: missed() },
       recentAttempts: { pa_k_u1_blend_two_sound: fourCorrect },
       now: NOW
     });
-    expect(plan.cards.map((c) => c.item_id)).not.toContain("pa_k_u1_blend_at");
+    expect(plan.cards.map((c) => c.item_id)).not.toContain("pa_k_u1_chain_short_a_01");
   });
 
   it("never fast-advances a K plan even when review-pass criteria are met", () => {
