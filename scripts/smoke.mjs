@@ -92,7 +92,7 @@ try {
   for (;;) {
     const done = await page.locator("text=/You['’]re done/").count();
     if (done > 0) break;
-    if (taps > 20) fail("did not reach done after 20 taps");
+    if (taps > 40) fail("did not reach done after 40 taps"); // a word chain takes one tap per word
     await page.click("button[data-result='correct']");
     taps += 1;
     await sleep(250);

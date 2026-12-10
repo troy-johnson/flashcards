@@ -54,6 +54,8 @@ type Item = {
   answer?: string;
   guardian_script?: string;
   student_task?: string;
+  /** Word chain (spec 007): each word changes exactly one letter from the last. */
+  chain?: { text: string; say: string; sound_ids: string[] }[];
   audio_id?: string;
   deprecated?: boolean;
 };
@@ -349,6 +351,30 @@ if (usingDefaultContentRoot) {
 }
 
 const soundIds = new Set(audioSources.sounds.map((s) => s.sound_id));
+
+/** True when b is a with one letter swapped, added, or removed. */
+const isOneLetterChange = (a: string, b: string): boolean => {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let start = 0;
+  while (start < Math.min(a.length, b.length) && a[start] === b[start]) start += 1;
+  return (
+    a.slice(start + (a.length >= b.length ? 1 : 0)) === b.slice(start + (b.length >= a.length ? 1 : 0))
+  );
+};
+
+for (const item of items) {
+  if (item.deprecated || !item.chain) continue;
+  if (item.chain.length < 2) fail(`chain ${item.item_id} needs at least two words`);
+  item.chain.forEach((step, index) => {
+    if (!step.text?.trim() || !step.say?.trim()) fail(`chain ${item.item_id} requires nonblank text and say`);
+    if (step.sound_ids?.length !== step.text.length) fail(`chain ${item.item_id} "${step.text}" needs one sound per letter`);
+    for (const id of step.sound_ids) if (!soundIds.has(id)) fail(`chain ${item.item_id} uses unknown sound ${id}`);
+    const previous = item.chain![index - 1];
+    if (previous && !isOneLetterChange(previous.text.toLowerCase(), step.text.toLowerCase())) {
+      fail(`chain ${item.item_id} must change exactly one letter from "${previous.text}" to "${step.text}"`);
+    }
+  });
+}
 
 const countedRecordedSoundTargets = audioSources.sounds.filter((s) => {
   // Media is byte-verified above; count only fully review-approved learner media.

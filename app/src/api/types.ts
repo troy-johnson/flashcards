@@ -55,6 +55,10 @@ export type PracticeCard = {
   guardian_script?: string;
   /** PA: plain-language description of the child's task. */
   student_task?: string;
+  /** Word chain (spec 007): words in order, each one letter from the last. */
+  chain?: { text: string; say: string; sound_ids: string[] }[];
+  /** Letter to recorded clip URL. Sent only to the owner's family until SLP approval. */
+  letter_sounds?: Record<string, string>;
   /** Heart words: decodable parts. */
   regular_parts?: string[];
   /** Heart words: parts that must be remembered ("the heart"). */

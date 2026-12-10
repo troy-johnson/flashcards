@@ -226,7 +226,7 @@ describe("practice and diagnostic routes", () => {
     await env.DB.prepare(
       `INSERT INTO item_mastery (student_id, item_id, skill_id, level, streak, due_at, last_seen_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
-    ).bind("student1", "pa_k_u1_blend_at", "pa_k_u1_blend_two_sound", 3, 5, addDaysIso(now, 4), addDaysIso(now, -1)).run();
+    ).bind("student1", "pa_k_u1_chain_short_a_01", "pa_k_u1_blend_two_sound", 3, 5, addDaysIso(now, 4), addDaysIso(now, -1)).run();
     // Missed yesterday (streak reset, due) → MUST appear via the missed bucket,
     // even though it sits beyond the first planSize items in scope order.
     await env.DB.prepare(
@@ -236,7 +236,7 @@ describe("practice and diagnostic routes", () => {
 
     const session = await startSession();
     const ids = session.plan.cards.map((card) => card.item_id);
-    expect(ids).not.toContain("pa_k_u1_blend_at");
+    expect(ids).not.toContain("pa_k_u1_chain_short_a_01");
     expect(ids).toContain("phonics_k_u2_o_dog");
     for (const card of session.plan.cards as { kind?: string }[]) {
       expect(["pa", "phonics", "heart", "fluency"]).toContain(card.kind);
@@ -249,10 +249,10 @@ describe("practice and diagnostic routes", () => {
 
     expect(kSession.plan.cards[0]?.skill_id).toBe("pa_k_u1_blend_two_sound");
     expect(kSession.plan.cards[0]?.guardian_script).toBe(
-      "Say, ‘/a/ /t/.’ Stretch /a/ slightly, then say /t/ right after it."
+      "Slide under the letters and say the word without stopping: ‘aaat, at.’ Then your child tries."
     );
     expect(kSession.plan.cards[0]?.student_task).toBe(
-      "Your child puts the sounds together and says the word."
+      "Your child slides a finger under the letters and reads each word."
     );
     expect(firstGradeSession.plan.cards[0]?.skill_id).toBe("pa_k_u1_blend_two_sound");
     expect(new Set(kSession.plan.cards.map((card) => card.skill_id)).size).toBeGreaterThan(1);
@@ -314,7 +314,7 @@ describe("practice and diagnostic routes", () => {
     const statements = [];
     for (let i = 0; i < 4; i++) {
       const scoredAt = new Date(Date.parse(startedAt) + i * 1000).toISOString();
-      statements.push(insertAttemptStatement(`review_pass_${i}`, "student2", "pa_k_u1_blend_two_sound", "pa_k_u1_blend_at", scoredAt));
+      statements.push(insertAttemptStatement(`review_pass_${i}`, "student2", "pa_k_u1_blend_two_sound", "pa_k_u1_chain_short_a_01", scoredAt));
     }
     for (let i = 0; i < 200; i++) {
       const scoredAt = new Date(Date.parse(startedAt) + 10_000 + i * 1000).toISOString();
@@ -469,13 +469,42 @@ describe("practice and diagnostic routes", () => {
       expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 1));
     }
 
-    // 4. skipped → streak 0, level unchanged (1), due_at = scored_at + interval(1) = 1 day
+    // 4. correct again, then skipped → streak and level unchanged, and the card
+    //    rests for 3 days (spec 007) instead of returning at the next session.
+    expect((await attempt("correct", 900)).status).toBe(201);
+    const beforeSkip = await masteryRowsFor(card);
     expect((await attempt("skipped", 800)).status).toBe(201);
     for (const row of await masteryRowsFor(card)) {
-      expect(row!.streak).toBe(0);
-      expect(row!.level).toBe(1);
-      expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 1));
+      expect(row!.streak).toBe(beforeSkip[0]!.streak);
+      expect(row!.level).toBe(beforeSkip[0]!.level);
+      expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 3));
     }
+  });
+
+  it("does not bring a skipped new card back at the next session (spec 007)", async () => {
+    const session = await startSession();
+    const card = session.plan.cards[0]!;
+    expect((await postAttempt(session.id, { skill_id: card.skill_id, item_id: card.item_id, result: "skipped", duration_ms: 500 })).status).toBe(201);
+    const next = await startSession();
+    expect(next.plan.cards.map((c) => c.item_id)).not.toContain(card.item_id);
+  });
+
+  it("sends recorded letter sounds only to the designated operator's family (spec 007)", async () => {
+    type SoundCard = { chain?: unknown; letter_sounds?: Record<string, string> };
+    const chainCard = (plan: PracticeSession["plan"]) => (plan.cards as SoundCard[]).find((c) => c.chain)!;
+
+    const family = await startSessionFor("student1");
+    expect(chainCard(family.plan).letter_sounds).toMatchObject({
+      a: "/audio/generated/sound_short_a.m4a",
+      m: "/audio/generated/sound_m.m4a"
+    });
+
+    await env.DB.prepare("INSERT INTO student (id, guardian_id, display_name, grade, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind("student_other", "g_other", "Lin", "K", new Date().toISOString()).run();
+    const res = await SELF.fetch("https://api.test/practice/student_other/start", { method: "POST", headers: { cookie: "session=s_other" } });
+    const other = (await res.json<{ practice_session: PracticeSession }>()).practice_session;
+    expect(chainCard(other.plan)).toBeDefined();
+    expect(chainCard(other.plan).letter_sounds).toBeUndefined();
   });
 
   it("bases last_seen_at and due_at on the server scored_at, not a stale or zero base", async () => {

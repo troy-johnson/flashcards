@@ -4,6 +4,8 @@ import { ulid } from "ulid";
 import { json } from "../db/client";
 import { buildPracticePlan, planTerminalReason, type MasteryState } from "../scheduler/planner";
 import type { ReviewAttempt } from "../scheduler/review";
+import { canUseOperatorTools } from "../auth/operator-policy";
+import { withLetterSounds } from "../audio/letter-sounds";
 import { getAuthenticatedGuardian } from "../db/session";
 import type { AuthenticatedGuardian, Env } from "../types";
 
@@ -30,6 +32,9 @@ const attemptSchema = z.object({
 // later tuning pass and intentionally left untouched in Phase A.
 const INTERVAL_DAYS: Record<number, number> = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 7 };
 
+/** A skipped card rests at least this long, so it does not return at the next session (spec 007). */
+const SKIP_REST_DAYS = 3;
+
 type MasteryDelta = { level: number; streak: number; dueAt: string };
 
 const nextMastery = (
@@ -52,10 +57,12 @@ const nextMastery = (
       break;
     case "skipped":
       level = prevLevel;
-      streak = 0;
+      streak = prevStreak;
       break;
   }
-  const dueAt = new Date(Date.parse(scoredAt) + (INTERVAL_DAYS[level] ?? 0) * 86_400_000).toISOString();
+  const interval = INTERVAL_DAYS[level] ?? 0;
+  const days = result === "skipped" ? Math.max(interval, SKIP_REST_DAYS) : interval;
+  const dueAt = new Date(Date.parse(scoredAt) + days * 86_400_000).toISOString();
   return { level, streak, dueAt };
 };
 
@@ -114,7 +121,12 @@ practiceRoutes.post("/:studentId/start", async (c) => {
     .bind(id, studentId, JSON.stringify(plan), new Date().toISOString()).run();
   return json(
     {
-      practice_session: { id, student_id: studentId, plan },
+      // Sounds go in the response only: the stored plan stays independent of who may hear them.
+      practice_session: {
+        id,
+        student_id: studentId,
+        plan: canUseOperatorTools(c.env, guardian) ? withLetterSounds(plan) : plan
+      },
       // Only present when the plan is legitimately empty (e.g. a 1st grader who
       // has finished the K-review path with no authored active content to follow).
       ...(terminalReason ? { terminal_reason: terminalReason } : {})

@@ -90,6 +90,12 @@ const writeItems = (items: unknown[]) => {
   writeFileSync(itemsPath, `${JSON.stringify(items, null, 2)}\n`);
 };
 
+/** For tests that shrink the sound inventory: chains need every sound they name. */
+const writeItemsWithoutChains = () => {
+  const items = JSON.parse(productionItems) as Record<string, unknown>[];
+  writeItems(items.map(({ chain: _chain, ...item }) => item));
+};
+
 const writeDecodabilityMap = (entries: unknown[]) => {
   writeFileSync(decodabilityMapPath, `${JSON.stringify(entries, null, 2)}\n`);
 };
@@ -221,6 +227,24 @@ describe("content manifest count gate", () => {
     }
     return items;
   };
+
+  const withChain = (edit: (chain: { text: string; say: string; sound_ids: string[] }[]) => void) => {
+    const items = JSON.parse(productionItems) as Record<string, unknown>[];
+    edit(items.find((item) => item.item_id === "pa_k_u1_chain_short_a_01")!.chain as never);
+    return items;
+  };
+
+  for (const [name, edit, message] of [
+    ["a step that changes more than one letter", (c) => { c[1] = { text: "pam", say: "p", sound_ids: ["sound_p", "sound_short_a", "sound_m"] }; }, /must change exactly one letter/],
+    ["a blank say line", (c) => { c[0]!.say = " "; }, /requires nonblank text and say/],
+    ["a sound count that does not match the letters", (c) => { c[0]!.sound_ids = ["sound_t"]; }, /needs one sound per letter/],
+    ["an unknown sound", (c) => { c[0]!.sound_ids = ["sound_short_a", "sound_nope"]; }, /unknown sound sound_nope/]
+  ] as [string, Parameters<typeof withChain>[0], RegExp][]) {
+    it(`rejects a word chain with ${name}`, () => {
+      writeItems(withChain(edit));
+      assert.throws(runValidator, message);
+    });
+  }
 
   for (const field of ["guardian_script", "student_task", "answer"] as const) {
     for (const invalidValue of [undefined, "", "   "] as const) {
@@ -486,6 +510,7 @@ describe("content manifest count gate", () => {
   });
 
   it("recorded_sound_targets counts valid media with current recorder, owner, and SLP approvals", () => {
+    writeItemsWithoutChains();
     // Build a minimal sounds.json with one sound that has media and an SLP
     // approval whose subject_sha256 matches the current computeReviewSubject.
     // Verifies the positive path including the anti-staleness hash check.
@@ -541,6 +566,7 @@ describe("content manifest count gate", () => {
   });
 
   it("recorded_sound_targets ignores an SLP approval with a stale subject_sha256", () => {
+    writeItemsWithoutChains();
     // Same setup but the review records a different subject_sha256 — simulating
     // an approval recorded against older guidance or different audio bytes.
     const playbackSha = writePlaybackFile("sound_short_a.mp3", "fake-mp3-bytes");

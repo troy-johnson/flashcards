@@ -8,8 +8,8 @@
   },
   {
     "skill_id": "pa_k_u1_blend_two_sound",
-    "display_name": "Blend two sounds",
-    "guardian_description": "Puts two spoken sounds together to make a word, such as /a/ and /t/ making “at.”",
+    "display_name": "Blend sounds into words",
+    "guardian_description": "Slides through the letters and blends their sounds to read a short word, such as “at.”",
     "grade": "K",
     "prerequisites": []
   },
