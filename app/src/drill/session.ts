@@ -15,7 +15,12 @@ export const savePractice = (studentId: string, practice: ActivePractice): void 
 export const loadPractice = (studentId: string): ActivePractice | null => {
   const raw = sessionStorage.getItem(key(studentId));
   if (!raw) return null;
-  return JSON.parse(raw) as ActivePractice;
+  try {
+    return JSON.parse(raw) as ActivePractice;
+  } catch {
+    sessionStorage.removeItem(key(studentId));
+    return null;
+  }
 };
 
 export const currentCard = (practice: ActivePractice): PracticeCard | null =>

@@ -33,13 +33,12 @@ export const getStudent = (studentId: string): Promise<{ student: Student }> =>
 export const getStudentProgress = (studentId: string): Promise<StudentProgressResponse> =>
   apiFetch<StudentProgressResponse>(`/students/${studentId}/progress`);
 
-export const startPractice = (studentId: string): Promise<{
-  practice_session: PracticeSession;
-  terminal_reason?: "review_complete_no_active_content";
-}> => apiFetch<{
-  practice_session: PracticeSession;
-  terminal_reason?: "review_complete_no_active_content";
-}>(`/practice/${studentId}/start`, { method: "POST" });
+/** Starts a round, or reopens today's unfinished one. The device sends its local midnight because the server has no time zone. */
+export const startPractice = (studentId: string): Promise<{ practice_session: PracticeSession }> =>
+  apiFetch<{ practice_session: PracticeSession }>(`/practice/${studentId}/start`, {
+    method: "POST",
+    body: JSON.stringify({ day_start: new Date(new Date().setHours(0, 0, 0, 0)).toISOString() })
+  });
 
 export const scoreAttempt = (studentId: string, input: AttemptInput): Promise<{ attempt: { id: string; scoring_source: "guardian_tap" } }> =>
   apiFetch<{ attempt: { id: string; scoring_source: "guardian_tap" } }>(`/practice/${studentId}/attempt`, {

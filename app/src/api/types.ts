@@ -71,6 +71,8 @@ export type PracticeSession = {
   id: string;
   student_id: string;
   plan: { cards: PracticeCard[] };
+  /** Cards already answered, when the server reopens today's unfinished round. */
+  answered_item_ids: string[];
 };
 
 export type AttemptResult = "correct" | "incorrect" | "skipped";
@@ -80,6 +82,8 @@ export type AttemptInput = {
   skill_id: string;
   item_id: string;
   result: AttemptResult;
+  /** The app or the adult said the word before this answer (spec 008). */
+  assisted: boolean;
   duration_ms: number;
   shown_at: string;
 };

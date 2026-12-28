@@ -157,6 +157,19 @@ button,
   box-sizing: border-box;
 }
 
+.practice-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.practice-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
 .practice-exit {
   min-width: 44px;
   min-height: 44px;
@@ -251,20 +264,24 @@ button,
   gap: 12px;
 }
 
+/* One row at every width, so all three answers stay on a phone screen. */
 @media (max-width: 640px) {
   .tap-controls {
-    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .tap-controls button {
+    padding-inline: 4px;
   }
 }
 
+/* Two lines are reserved, so the buttons never move under a finger. */
 .second-try {
-  margin: 0 0 var(--space-md);
+  min-height: 3em;
+  margin: 0 0 var(--space-sm);
   color: var(--color-text-secondary);
   font-size: var(--text-body-l-size);
-}
-
-.second-try:empty {
-  margin: 0;
+  line-height: 1.5;
 }
 
 /* Word chain (spec 007). The track sizes letters and slider together, so the
@@ -398,6 +415,17 @@ button,
      below 4.5:1 for text). The underline keeps it recognizably a link. */
   color: var(--color-text-primary);
   text-decoration: underline;
+}
+
+/* On a card, the notice floats below the exit row. It is always on screen and
+   does not move the answer buttons. */
+.drill-alert-floating {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  inset-inline: var(--space-md);
+  z-index: 2;
+  max-width: 640px;
+  margin: 0 auto;
 }
 
 /* Completion screen: breathing room between the closing message and the

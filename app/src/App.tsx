@@ -15,6 +15,7 @@ import {
 } from "./api/literacy";
 import type { AttemptResult, AuthMeResponse, DiagnosticSummaryRow, ExitMarkers, FrictionRow, Guardian, SessionSummaryRow, Student, StudentProgressResponse } from "./api/types";
 import { landing, methodology, onboarding, privacyPolicyDraft, productName, support, termsOfUseDraft } from "copy";
+import { ApiError } from "./api/client";
 import { DrillCard } from "./components/cards/DrillCard";
 import { AudioCatalogRoute } from "./routes/AudioCatalogRoute";
 import { advancePractice, currentCard, loadPractice, savePractice, type ActivePractice } from "./drill/session";
@@ -34,6 +35,7 @@ function usePath(): string {
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname);
     window.addEventListener("popstate", onPop);
+    onPop(); // a child route may have redirected before this listener existed
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   return path;
@@ -686,48 +688,61 @@ function PracticeExit({ studentId, disabled = false }: { studentId: string; disa
   );
 }
 
-function PlayStartRoute({ studentId }: { studentId: string }) {
-  const [practice, setPractice] = useState<ActivePractice | null>(() => loadPractice(studentId));
-  const [status, setStatus] = useState<FetchStatus>(practice ? "ready" : "loading");
-  const [terminalReason, setTerminalReason] = useState<"review_complete_no_active_content" | null>(null);
+const isSignedOut = (err: unknown): boolean => err instanceof ApiError && err.status === 401;
 
+function SignedOutMessage() {
+  return <>You are signed out. Your saved answers are safe. <a href="/signin">Sign in</a></>;
+}
+
+function PlayStartRoute({ studentId }: { studentId: string }) {
+  const [practice, setPractice] = useState<ActivePractice | null>(null);
+  const [status, setStatus] = useState<FetchStatus | "signed-out">("loading");
+
+  // The server owns the round, so this screen always asks for it. That picks up
+  // a round from another device and never reopens one from an earlier day.
   useEffect(() => {
-    if (practice) return;
     let active = true;
     startPractice(studentId)
-      .then(({ practice_session, terminal_reason }) => {
+      .then(({ practice_session }) => {
         if (!active) return;
-        const next = { session: practice_session, index: 0, shown_at: new Date().toISOString() };
-        if (!terminal_reason) savePractice(studentId, next);
+        const { plan, answered_item_ids: answered } = practice_session;
+        const index = Math.max(0, plan.cards.findIndex((card) => !answered.includes(card.item_id)));
+        const next = { session: practice_session, index, shown_at: new Date().toISOString() };
+        if (plan.cards.length > 0) savePractice(studentId, next);
         setPractice(next);
-        setTerminalReason(terminal_reason ?? null);
         setStatus("ready");
       })
-      .catch(() => active && setStatus("error"));
+      .catch((err: unknown) => active && setStatus(isSignedOut(err) ? "signed-out" : "error"));
     return () => {
       active = false;
     };
-  }, [practice, studentId]);
+  }, [studentId]);
 
-  const caughtUp = terminalReason === "review_complete_no_active_content";
+  const left = practice ? practice.session.plan.cards.length - practice.index : 0;
+  const caughtUp = status === "ready" && left === 0;
+  const heading = caughtUp
+    ? "All caught up"
+    : left === 0
+      ? "Today’s practice"
+      : practice?.index
+        ? `Keep going: ${left} left`
+        : `Today: ${left} ${left === 1 ? "thing" : "things"}`;
 
   return (
     <main className="page-shell student-mode">
       <section className="panel hero-panel">
-        <h1>{caughtUp ? "All caught up" : `Today: ${practice?.session.plan.cards.length ?? 0} things`}</h1>
+        <h1>{heading}</h1>
         {!caughtUp && <p>Read each word. Your guardian taps how it went.</p>}
         {status === "loading" && <p>Getting today&apos;s cards…</p>}
         {status === "error" && <p className="drill-alert" role="alert">Could not start practice. <a href={`/guardian/${studentId}`}>Back</a></p>}
-        {status === "ready" && practice && caughtUp && (
+        {status === "signed-out" && <p className="drill-alert" role="alert"><SignedOutMessage /></p>}
+        {caughtUp && (
           <>
-            <p className="empty">You&apos;ve finished the available learning path, so there&apos;s nothing to practice today.</p>
+            <p className="empty">There is nothing to practice right now. Words come back when it is time to read them again.</p>
             <a className="primary-link" href={`/guardian/${studentId}`}>Back to progress</a>
           </>
         )}
-        {status === "ready" && practice && !caughtUp && practice.session.plan.cards.length === 0 && (
-          <p className="empty">No cards available for today.</p>
-        )}
-        {status === "ready" && practice && !caughtUp && practice.session.plan.cards.length > 0 && (
+        {left > 0 && (
           <>
             <button type="button" onClick={() => navigate(`/play/${studentId}/drill`)}>Start</button>
             <PracticeExit studentId={studentId} />
@@ -741,7 +756,7 @@ function PlayStartRoute({ studentId }: { studentId: string }) {
 function DrillRoute({ studentId }: { studentId: string }) {
   const [practice, setPractice] = useState<ActivePractice | null>(() => loadPractice(studentId));
   const [busy, setBusy] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<"signed-out" | "failed" | null>(null);
 
   const card = practice ? currentCard(practice) : null;
 
@@ -749,7 +764,7 @@ function DrillRoute({ studentId }: { studentId: string }) {
     if (!practice || !card) navigate(`/play/${studentId}`);
   }, [card, practice, studentId]);
 
-  const onScore = async (result: AttemptResult) => {
+  const onScore = async (result: AttemptResult, assisted = false) => {
     if (!practice || !card || busy) return;
     setBusy(true);
     setSubmitError(null);
@@ -759,11 +774,17 @@ function DrillRoute({ studentId }: { studentId: string }) {
         skill_id: card.skill_id,
         item_id: card.item_id,
         result,
+        assisted,
         duration_ms: Math.max(0, Date.now() - Date.parse(practice.shown_at)),
         shown_at: practice.shown_at
       });
     } catch (err) {
-      setSubmitError("Could not save that tap. Try again.");
+      if (err instanceof ApiError && err.status === 409) {
+        // Another device finished this round, so ask the server what comes next.
+        navigate(`/play/${studentId}`);
+        return;
+      }
+      setSubmitError(isSignedOut(err) ? "signed-out" : "failed");
       setBusy(false);
       throw err;
     }
@@ -772,7 +793,7 @@ function DrillRoute({ studentId }: { studentId: string }) {
       try {
         await completePractice(studentId, practice.session.id);
       } catch {
-        /* completion is best-effort telemetry; never block the child's finish screen */
+        /* the server closes a fully answered round at the next start; never block the child's finish screen */
       }
       navigate(`/play/${studentId}/done`);
       return;
@@ -786,9 +807,16 @@ function DrillRoute({ studentId }: { studentId: string }) {
   return (
     <main className="page-shell student-mode">
       <div className="practice-surface">
-        <PracticeExit studentId={studentId} disabled={busy} />
+        <div className="practice-bar">
+          <p className="practice-count">Card {practice!.index + 1} of {practice!.session.plan.cards.length}</p>
+          <PracticeExit studentId={studentId} disabled={busy} />
+        </div>
         <DrillCard key={`${card.skill_id}:${card.item_id}`} card={card} onScore={onScore} />
-        {submitError && <p className="drill-alert" role="alert">{submitError}</p>}
+        {submitError && (
+          <p className="drill-alert drill-alert-floating" role="alert">
+            {submitError === "signed-out" ? <SignedOutMessage /> : "Could not save that tap. Try again."}
+          </p>
+        )}
       </div>
     </main>
   );
@@ -799,7 +827,7 @@ function DoneRoute({ studentId }: { studentId: string }) {
     <main className="page-shell student-mode">
       <section className="panel hero-panel done-panel">
         <h1>You’re done</h1>
-        <p>Nice reading today. You can do a calm bonus round if your guardian says yes.</p>
+        <p>Nice reading today.</p>
         <a className="primary-link" href={`/guardian/${studentId}`}>Back to progress</a>
       </section>
     </main>

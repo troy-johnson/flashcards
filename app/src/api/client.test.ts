@@ -26,6 +26,7 @@ describe("app API client", () => {
       skill_id: "phonics_k_u1_short_a",
       item_id: "phonics_k_u1_short_a_cat",
       result: "correct",
+      assisted: false,
       duration_ms: 1200,
       shown_at: "2026-05-18T00:00:00.000Z"
     });

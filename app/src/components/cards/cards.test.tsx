@@ -9,11 +9,18 @@ import type { PlaybackController } from "../../audio/playback";
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** Each read of the clock moves one second, so taps are never inside the double-tap window. */
+const useSlowTaps = () => {
+  let now = 1_800_000_000_000;
+  return vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
+};
+
 describe("DrillCard mode rendering (002i rw-qjk)", () => {
   let container: HTMLDivElement;
   let root: Root;
 
   beforeEach(() => {
+    useSlowTaps();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -22,7 +29,7 @@ describe("DrillCard mode rendering (002i rw-qjk)", () => {
   afterEach(() => {
     root.unmount();
     container.remove();
-    vi.clearAllMocks();
+    vi.restoreAllMocks();
   });
 
   const render = async (
@@ -348,6 +355,7 @@ describe("second try and word chain (spec 007)", () => {
   let root: Root;
 
   beforeEach(() => {
+    useSlowTaps();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -357,6 +365,7 @@ describe("second try and word chain (spec 007)", () => {
     await act(async () => root.unmount());
     container.remove();
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   const makePlayback = (): PlaybackController => ({
@@ -402,7 +411,45 @@ describe("second try and word chain (spec 007)", () => {
     expect(playback.play).toHaveBeenCalledWith({ kind: "tts", text: "mat" });
     expect(button("Try again")).toBeUndefined();
     await click("Not yet");
-    expect(onScore.mock.calls).toEqual([["incorrect"]]);
+    expect(onScore.mock.calls).toEqual([["incorrect", true]]);
+  });
+
+  it("marks an answer as helped after Try again or Hear, and as unhelped otherwise", async () => {
+    const card = (item_id: string): PracticeCard => ({ skill_id: "phonics_k", item_id, text: item_id, kind: "phonics" });
+    const onScore = vi.fn();
+    await render(card("mat"), onScore);
+    await click("Correct");
+    await render(card("sat"), onScore);
+    await click("Try again");
+    await click("Correct");
+    await render(card("map"), onScore);
+    await click("Hear this word");
+    await click("Correct");
+    expect(onScore.mock.calls).toEqual([["correct", false], ["correct", true], ["correct", true]]);
+  });
+
+  it("does not mark an answer as helped when the word could not be played", async () => {
+    const onScore = vi.fn();
+    const playback: PlaybackController = { play: vi.fn(async () => ({ status: "failed" as const, reason: "no voice" })), cancel: vi.fn() };
+    await render({ skill_id: "phonics_k", item_id: "mat", text: "mat", kind: "phonics" }, onScore, playback);
+    await click("Hear this word");
+    await click("Correct");
+    expect(onScore.mock.calls).toEqual([["correct", false]]);
+  });
+
+  it("ignores the second tap of a double tap, on Try again and on a card that just appeared", async () => {
+    vi.restoreAllMocks(); // real clock: the taps below land together
+    const onScore = vi.fn();
+    await render({ skill_id: "phonics_k", item_id: "mat", text: "mat", kind: "phonics" }, onScore);
+    await click("Correct");
+    expect(onScore).not.toHaveBeenCalled();
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 450)); });
+    await click("Try again");
+    await click("Not yet");
+    expect(onScore).not.toHaveBeenCalled();
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 450)); });
+    await click("Not yet");
+    expect(onScore.mock.calls).toEqual([["incorrect", true]]);
   });
 
   it("resets the second try when the next card arrives", async () => {
