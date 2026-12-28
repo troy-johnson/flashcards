@@ -70,7 +70,7 @@ holds the device while the guardian taps scoring.
 flowchart TD
     A["Student dashboard  /guardian/:id"] -->|"Start practice"| B["Play start  /play/:id<br/>'Today: N things'"]
     B -->|"plan has cards → Start (child takes device)"| C["Drill  /play/:id/drill<br/>PhonicsCard: child reads aloud"]
-    B -->|"plan empty"| B2["'No cards available' (terminal_reason UI not yet wired — rw-1gz.5)"]
+    B -->|"nothing due"| B2["'All caught up' (spec 008)"]
     C -->|"guardian taps correct / incorrect (scoreAttempt)"| C
     C -->|"tap fails to save"| C3["inline retry — drill never advances on unsaved tap"]
     C -->|"last card scored"| D["Done  /play/:id/done<br/>calm finish, no rewards (FR14/15)"]
@@ -80,8 +80,8 @@ flowchart TD
 Notes
 - Scoring is **guardian-confirmed tapping**: the child reads, the adult taps how
   it went. Automatic speech scoring is a deferred evaluation (`rw-gx3`).
-- Session state lives in localStorage between cards (`loadPractice`/`advancePractice`),
-  so a mid-session refresh resumes rather than restarts.
+- The server reopens today's unfinished round, so a closed tab or a second device
+  continues at the next unanswered card. A tab copy covers a mid-card refresh (spec 008).
 - Audio is the family-wave critical path: recordings first (`rw-ozz`, time-boxed
   ~Aug 1), playback engineering in parallel (`rw-1gz.8.2`), adult-modeled
   fallback only if the time-box triggers (`rw-5j6`).
@@ -95,7 +95,6 @@ Remaining work in this journey
 | Drill card audio assets | `rw-ozz` | family | Recorded 44 sounds through pipeline; SLP check-off later gates educator wave |
 | Sound cards w/o recordings | `rw-5j6` | family (contingency) | Adult-modeled "say it together" card state if Aug 1 slips |
 | Whole drill loop | `rw-ir1` | family | Drill-surface polish subset (start/drill/done at 375/768/1280) |
-| Empty plan state | `rw-1gz.5` | family (polish) | Surface 1st-grade review-exhausted `terminal_reason` instead of bare "No cards" |
 | Card content quality | `rw-1gz.8.5` | educator | Decodability gate models digraphs/blends, not just single letters |
 | Scoring interaction | `rw-gx3` | post-pilot | Evaluate guardian-confirmed automatic speech scoring |
 
@@ -108,7 +107,7 @@ flowchart LR
       B["completePractice on last card<br/>(best-effort; never blocks finish screen)"]
     end
     subgraph API
-      C["attempts recorded → mastery updates<br/>api/src/scheduler/review.ts"]
+      C["attempts recorded → mastery updates<br/>api/src/routes/practice.ts"]
       D["planner builds next day's plan<br/>from mastery + scope-sequence<br/>api/src/scheduler/planner.ts"]
       E["session completion telemetry (FR30)"]
       F["diag report: summary / sessions / friction<br/>GET guardian diag"]
@@ -167,8 +166,6 @@ Every open/in-progress bead maps to a journey or is deliberately non-journey:
 
 ## Gaps observed while mapping (tracked)
 
-- Empty plan shows a bare "No cards available" — the 1st-grade review-exhausted
-  `terminal_reason` isn't surfaced yet (`rw-1gz.5`).
 - Dashboard per-skill list renders raw `skill_id` codes to guardians; fine for
   family wave, worth a copy pass before educators (folded into `rw-1gz.11` notes).
 - `StudentSettingsRoute` is a stub ("Mic practice is off"); harmless but should

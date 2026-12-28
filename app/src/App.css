@@ -266,6 +266,10 @@ button,
 
 /* One row at every width, so all three answers stay on a phone screen. */
 @media (max-width: 640px) {
+  .practice-surface .phonics-card {
+    padding-inline: var(--space-md);
+  }
+
   .tap-controls {
     gap: 8px;
   }
@@ -417,15 +421,16 @@ button,
   text-decoration: underline;
 }
 
-/* On a card, the notice floats below the exit row. It is always on screen and
-   does not move the answer buttons. */
+/* On a card, the notice floats at the top of the screen. It is always visible,
+   and it does not move the answer buttons. */
 .drill-alert-floating {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 72px);
-  inset-inline: var(--space-md);
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  inset-inline: 8px;
   z-index: 2;
   max-width: 640px;
   margin: 0 auto;
+  padding: var(--space-sm);
 }
 
 /* Completion screen: breathing room between the closing message and the
