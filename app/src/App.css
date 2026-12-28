@@ -449,7 +449,8 @@ button:active:not(:disabled),
 }
 
 .card-word {
-  font-size: clamp(5rem, 28vw, 11rem);
+  /* The second value keeps words of five or more letters inside a narrow phone. */
+  font-size: min(clamp(5rem, 28vw, 11rem), calc(117vw / var(--letters, 1)));
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.2;

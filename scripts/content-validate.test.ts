@@ -373,9 +373,11 @@ describe("content manifest count gate", () => {
   });
 
   it("fails when authored content is below the manifest minimum", () => {
+    let words = 0;
     writeItems(
       JSON.parse(productionItems).filter(
-        (item: { item_id: string }) => item.item_id !== "phonics_1_u1_short_e_u_yum"
+        (item: { item_id: string; deprecated?: boolean }) =>
+          item.deprecated || !item.item_id.startsWith("phonics_") || ++words < 200
       )
     );
     writeManifest({

@@ -16,6 +16,8 @@ describe("loadSchedulerContent", () => {
     expect(content.skills.map((s) => s.skill_id).sort()).toEqual(
       [
         "fluency_1_u1_short_vowel_sentences",
+        "fluency_1_u2_letter_team_sentences",
+        "fluency_1_u3_blend_sentences",
         "fluency_k_u1_cvc_sentences",
         "fluency_k_u2_cvc_sentences",
         "heart_1_u1_batch_01",
@@ -26,6 +28,19 @@ describe("loadSchedulerContent", () => {
         "phonics_1_u1_alphabet_review",
         "phonics_1_u1_short_e_u",
         "phonics_1_u1_short_i",
+        "phonics_1_u2_ck",
+        "phonics_1_u2_double_letters",
+        "phonics_1_u2_sh",
+        "phonics_1_u2_ch",
+        "phonics_1_u2_th",
+        "phonics_1_u2_wh",
+        "phonics_1_u2_ng",
+        "phonics_1_u3_s_blends",
+        "phonics_1_u3_l_blends",
+        "phonics_1_u3_r_blends",
+        "phonics_1_u3_end_blends",
+        "phonics_1_u3_nk",
+        "phonics_1_u3_five_sounds",
         "phonics_k_u1_consonants_mstp",
         "phonics_k_u1_cvc_blend_short_a",
         "phonics_k_u1_short_a",
@@ -79,7 +94,35 @@ describe("loadSchedulerContent", () => {
   });
 
   it("loads every unit from scope-sequence.json", () => {
-    expect(content.units.map((u) => u.unit_id)).toEqual(["k_u1", "k_u2", "1_u1"]);
+    expect(content.units.map((u) => u.unit_id)).toEqual(["k_u1", "k_u2", "1_u1", "1_u2", "1_u3"]);
+  });
+
+  /** Each letter team or doubled letter is one sound, so it becomes one consonant. */
+  const hasBlend = (word: string) =>
+    /[^aeiou]{2}/.test(word.toLowerCase().replace(/sh|ch|th|wh|ck|ng|ll|ss|ff|zz/g, "b"));
+  const textsIn = (unitId: string, kind: string) =>
+    content.units
+      .find((unit) => unit.unit_id === unitId)!
+      .skill_ids.flatMap((id) => content.itemsBySkill[id] ?? [])
+      .filter((item) => item.kind === kind)
+      .map((item) => item.text);
+  const heartWords = Object.values(content.itemsById)
+    .filter((item) => item.kind === "heart")
+    .map((item) => item.text.toLowerCase());
+
+  it("keeps blends out of the letter-team unit and in every word of the blends unit", () => {
+    const sentenceWords = textsIn("1_u2", "fluency")
+      .flatMap((text) => text.toLowerCase().match(/[a-z]+/g) ?? [])
+      .filter((word) => !heartWords.includes(word));
+    expect([...textsIn("1_u2", "phonics"), ...sentenceWords].filter(hasBlend)).toEqual([]);
+    expect(textsIn("1_u3", "phonics").filter((word) => !hasBlend(word))).toEqual([]);
+  });
+
+  it("does not repeat a word that an earlier unit already has", () => {
+    const words = [...textsIn("1_u2", "phonics"), ...textsIn("1_u3", "phonics")];
+    const earlier = [...["k_u1", "k_u2", "1_u1"].flatMap((unit) => textsIn(unit, "phonics")), ...heartWords];
+    expect(words.length).toBeGreaterThan(0);
+    expect(words.filter((word, i) => words.indexOf(word) !== i || earlier.includes(word))).toEqual([]);
   });
 
   it("indexes live items by id and excludes deprecated ones", () => {

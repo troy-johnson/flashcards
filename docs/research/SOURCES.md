@@ -56,6 +56,18 @@ Every added source must include:
 - **Limitations:** Practice-guide recommendations aggregate evidence across interventions and do not prescribe one curriculum.
 - **Consumed by:** Spec 002 FR16–FR17; ADR-002; audio inventory research; content-authoring plan.
 
+### `UTAH-ELA-2023`
+
+- **Tier/type:** C — state academic standard
+- **Source:** Utah State Board of Education. (Adopted May 2023). *Utah State Standards for P–12 English Language Arts*.
+- **Canonical URL:** https://schools.utah.gov/curr/imc/_imcutahcorestandards_/EnglishLanguageArtsStandards.pdf
+- **Last verified:** 2026-12-28
+- **Population/scope:** Utah public schools, preschool through grade 12. Only the K and grade 1 reading strands were read.
+- **Supports:** End-of-year reading expectations, including consonant digraphs sh, ch, wh, th, and ng (1.R.3f) and words with 4–5 phonemes (1.R.3d).
+- **Does not support:** A teaching order, a word list, or any claim that a practice method works.
+- **Limitations:** A school may teach in a different order or go further.
+- **Consumed by:** `002e-grade-1-content-sequence.md`.
+
 ### `NICHD-NRP-2000`
 
 - **Tier/type:** A — congressionally commissioned research synthesis

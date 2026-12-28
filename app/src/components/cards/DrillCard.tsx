@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PracticeCard } from "../../api/types";
 import { createPlaybackController, type PlaybackController } from "../../audio/playback";
 import { HeartMark, Icon } from "../Icon";
@@ -15,6 +15,9 @@ export type DrillCardProps = {
 };
 
 const practicePlayback = createPlaybackController();
+
+/** Lets the stylesheet shrink a long word, such as "because", to fit a phone. */
+const fitLetters = (text: string) => ({ "--letters": text.length }) as CSSProperties;
 
 /** Whole-item text-to-speech, shared by the Hear button and the second try. */
 function usePracticeAudio(card: PracticeCard, playback: PlaybackController) {
@@ -118,7 +121,7 @@ function HeartWordCard({ card, onScore, playback = practicePlayback }: DrillCard
       secondTryHint={cardCopy.secondTry.listen}
       onSecondTry={() => void audio.play()}
     >
-      <div className="card-word">
+      <div className="card-word" style={fitLetters(card.text)}>
         {segments
           ? segments.map((seg, i) =>
               seg.heart ? (
@@ -163,7 +166,7 @@ function PhonicsCard({ card, onScore, playback = practicePlayback }: DrillCardPr
       secondTryHint={cardCopy.secondTry.listen}
       onSecondTry={() => void audio.play()}
     >
-      <div className="card-word">{card.text}</div>
+      <div className="card-word" style={fitLetters(card.text)}>{card.text}</div>
       <PracticeAudioButton label="Hear this word" audio={audio} />
     </CardShell>
   );
