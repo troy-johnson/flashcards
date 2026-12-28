@@ -1,5 +1,7 @@
 .page-shell {
+  box-sizing: border-box;
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: var(--space-lg);
@@ -13,12 +15,37 @@
   box-sizing: border-box;
   border-radius: 28px;
   background: var(--color-bg-surface);
-  box-shadow: 0 18px 48px rgb(63 47 20 / 14%);
+  box-shadow: 0 8px 28px rgb(63 47 20 / 9%);
   padding: var(--space-xl);
 }
 
 .narrow-panel {
   width: min(480px, 100%);
+}
+
+.panel h1 {
+  font-size: clamp(2rem, 8vw, 3rem);
+}
+
+.panel h2 {
+  font-size: 1.5rem;
+}
+
+/* Links use ink with an underline. A class on the link overrides this. */
+:where(a) {
+  color: var(--color-text-primary);
+  text-underline-offset: 0.2em;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .hero-panel h1 {
@@ -28,19 +55,22 @@
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--color-text-secondary);
+  margin-bottom: var(--space-sm);
 }
 
 .stack {
   display: grid;
   gap: 18px;
+  margin-top: var(--space-lg);
 }
 
 label {
   display: grid;
   gap: var(--space-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 input,
@@ -60,12 +90,17 @@ button,
 
 input,
 select {
-  border: 2px solid var(--color-border-default);
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px solid var(--color-text-tertiary);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   padding: 0 14px;
 }
 
 button,
 .primary-link {
+  box-sizing: border-box;
   display: inline-grid;
   place-items: center;
   border: 0;
@@ -73,20 +108,109 @@ button,
   color: var(--color-text-on-accent);
   padding: 0 18px;
   text-decoration: none;
-  font-weight: 800;
+  font-weight: 600;
+  /* Stops the browser zoom on a fast second tap. */
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active:not(:disabled),
+.primary-link:active,
+.secondary-link:active {
+  filter: brightness(0.9);
+}
+
+.secondary-link,
+.quiet-link {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.secondary-link {
+  border: 2px solid var(--color-text-primary);
+  text-decoration: none;
+}
+
+.quiet-link {
+  padding-inline: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: calc(-1 * var(--space-sm)) 0 var(--space-xs) -6px;
+  padding-right: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.notice {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-mastered);
+  font-weight: 600;
 }
 
 .card-list {
   display: grid;
   gap: 12px;
   list-style: none;
+  margin: var(--space-lg) 0 0;
   padding: 0;
 }
 
+.card-list h2 {
+  margin: 0;
+}
+
+.card-list-actions {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 12px;
+  margin-top: var(--space-md);
+}
+
+.card-list-actions a {
+  min-height: 56px;
+}
+
+@media (min-width: 701px) {
+  .card-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .card-list h2 {
+    align-self: end;
+  }
+
+  .card-list h2 + p {
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .card-list-actions {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    grid-template-columns: 10rem 8rem;
+    margin: 0;
+  }
+}
+
 .card-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
   border: 2px solid var(--color-border-default);
   border-radius: 18px;
   padding: var(--space-md);
@@ -106,32 +230,71 @@ button,
 .progress-skill-card > summary {
   box-sizing: border-box;
   min-width: 0;
-  padding: var(--space-md);
+  padding: 14px var(--space-md);
   cursor: pointer;
+  list-style: none;
+}
+
+.progress-skill-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The arrow sits in its own column, in line with the skill name. */
+.progress-skill-summary-grid::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  border: solid var(--color-text-secondary);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(-45deg);
+}
+
+.progress-skill-card[open] .progress-skill-summary-grid::before {
+  transform: rotate(45deg);
+}
+
+.progress-total {
+  margin-block: var(--space-lg);
+  font-size: var(--text-body-l-size);
+}
+
+.progress-bar {
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-default);
+  overflow: hidden;
+}
+
+.progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-mastered);
 }
 
 .progress-skill-summary-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-md);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
   min-width: 0;
 }
 
 .progress-skill-name {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .progress-skill-score {
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .progress-skill-description {
   margin: 0;
-  padding: 0 var(--space-md) var(--space-md);
+  padding: 0 var(--space-md) var(--space-md) 42px;
   color: var(--color-text-secondary);
   line-height: 1.5;
 }
@@ -145,16 +308,42 @@ button,
   background: var(--color-bg-app);
 }
 
+/* A card fills the screen: the word sits in the middle, and the answers sit at
+   the bottom in reach of a thumb. The small viewport unit keeps them above the
+   browser toolbar on a phone. */
+.drill-mode {
+  height: auto;
+  min-height: 100svh;
+  place-items: stretch center;
+  padding: 12px;
+}
+
 .practice-surface {
   width: min(720px, 100%);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
 .practice-surface .phonics-card {
+  flex: 1;
   width: 100%;
   box-sizing: border-box;
+}
+
+.practice-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-default);
+  overflow: hidden;
+}
+
+.practice-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-active);
 }
 
 .practice-bar {
@@ -162,12 +351,13 @@ button,
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
+  padding-left: var(--space-xs);
 }
 
 .practice-count {
   margin: 0;
   color: var(--color-text-secondary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .practice-exit {
@@ -175,37 +365,105 @@ button,
   min-height: 44px;
   justify-self: end;
   background: transparent;
-  color: var(--color-text-primary);
-  border: 2px solid var(--color-border-default);
+  color: var(--color-text-secondary);
+  padding-inline: var(--space-sm);
 }
 
-.hero-panel > .practice-exit {
-  margin-left: var(--space-sm);
+/* Start and finish: one message and one large button. */
+.start-panel {
+  width: min(480px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+  font-size: var(--text-body-l-size);
+}
+
+.start-panel h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 8vw, 3rem);
+  text-wrap: balance;
+}
+
+.start-panel > p:not(.start-name, .drill-alert) {
+  max-width: 30ch;
+  color: var(--color-text-secondary);
+}
+
+.start-name {
+  font-size: var(--text-prompt-size);
+  font-weight: 600;
+}
+
+.start-panel > :is(.start-button, .primary-link) {
+  width: 100%;
+  min-height: 64px;
+  margin-top: var(--space-md);
+  font-size: 1.25rem;
+}
+
+.start-panel > .practice-exit {
+  justify-self: center;
+}
+
+.sun-mark {
+  width: 120px;
+  height: 64px;
+  margin-bottom: var(--space-sm);
+}
+
+.sun-disc {
+  fill: var(--color-accent-attention);
+  opacity: 0.55;
+}
+
+.sun-ground {
+  stroke: var(--color-accent-attention);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
 .phonics-card {
   width: min(720px, 100%);
-  border-radius: 36px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
   background: var(--color-bg-surface);
-  box-shadow: 0 18px 48px rgb(63 47 20 / 14%);
-  padding: var(--space-xl);
+  box-shadow: 0 8px 28px rgb(63 47 20 / 9%);
+  padding: var(--space-lg);
   text-align: center;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-task {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-l-size);
 }
 
 .card-word {
   font-size: clamp(5rem, 28vw, 11rem);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0.04em;
-  margin: var(--space-xl) 0;
+  line-height: 1.2;
+  margin: var(--space-sm) 0 var(--space-lg);
 }
 
 /* PA prompt and fluency sentence: instruction-sized, not word-sized. */
 .card-prompt,
 .card-sentence {
-  font-size: clamp(2rem, 8vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.3;
-  margin: var(--space-xl) 0;
+  font-size: clamp(2.25rem, 10vw, 4rem);
+  font-weight: 600;
+  line-height: 1.35;
+  margin: var(--space-md) 0 var(--space-lg);
+  text-wrap: balance;
 }
 
 .pa-role-instructions {
@@ -233,29 +491,45 @@ button,
   margin-bottom: var(--space-lg);
 }
 
-.practice-audio {
-  margin: calc(-1 * var(--space-md)) 0 var(--space-xl);
+/* Hearing the word is help, so it looks quieter than the answers. */
+.practice-audio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-width: 13.5rem;
+  min-height: 56px;
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-active);
+  color: var(--color-text-primary);
 }
 
-.practice-audio-button {
-  min-height: 48px;
-  padding-inline: var(--space-lg);
-  background: var(--color-accent-active);
-  color: var(--color-text-on-accent);
+.practice-audio-button:disabled {
+  opacity: 1;
+  cursor: default;
 }
 
 .practice-audio-error {
   margin: var(--space-sm) 0 0;
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* The irregular ("heart") part of a heart word. */
 .heart-part {
-  color: var(--color-accent, #b3402e);
-  text-decoration: underline;
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.14em;
+  position: relative;
+  color: var(--color-text-heart);
+}
+
+.heart-mark {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  width: 0.26em;
+  height: 0.26em;
+  transform: translateX(-50%);
+  fill: currentcolor;
 }
 
 .tap-controls {
@@ -264,10 +538,29 @@ button,
   gap: 12px;
 }
 
+.tap-controls button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 72px;
+  border-radius: 18px;
+}
+
 /* One row at every width, so all three answers stay on a phone screen. */
 @media (max-width: 640px) {
+  .panel {
+    padding: var(--space-lg) 20px;
+    border-radius: 24px;
+  }
+
   .practice-surface .phonics-card {
-    padding-inline: var(--space-md);
+    padding: var(--space-md) 12px 12px;
+  }
+
+  .actions .primary-link {
+    flex: 1;
   }
 
   .tap-controls {
@@ -282,7 +575,7 @@ button,
 /* Two lines are reserved, so the buttons never move under a finger. */
 .second-try {
   min-height: 3em;
-  margin: 0 0 var(--space-sm);
+  margin: var(--space-sm) 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body-l-size);
   line-height: 1.5;
@@ -292,7 +585,7 @@ button,
    slider thumb stays under the letter it lights, down to a 320px screen. */
 .chain-track {
   max-width: 100%;
-  margin: var(--space-lg) auto 0;
+  margin: var(--space-md) auto 0;
 }
 
 .chain-tiles {
@@ -363,16 +656,24 @@ button,
   color: var(--color-text-primary);
 }
 
+.chain-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
 .chain-skip {
   min-height: 44px;
-  margin-top: var(--space-sm);
+  padding-inline: var(--space-sm);
   background: transparent;
   color: var(--color-text-secondary);
   text-decoration: underline;
 }
 
 .chain-count {
-  margin: var(--space-sm) 0 0;
+  margin: 0;
   color: var(--color-text-secondary);
 }
 
@@ -392,12 +693,88 @@ button,
 }
 
 .tap-controls button[data-result="skipped"] {
-  /* border-box so the 2px border doesn't make Skip 4px taller than its
-     border-0 siblings when the controls stack to one column below 640px. */
   box-sizing: border-box;
   background: transparent;
   color: var(--color-text-primary);
-  border: 2px solid var(--color-text-primary);
+  border: 2px solid var(--color-border-default);
+}
+
+/* Phone on its side: the word on the left, the answers on the right. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .practice-surface {
+    width: 100%;
+  }
+
+  .practice-surface .phonics-card {
+    flex-direction: row;
+    gap: var(--space-lg);
+    padding: 12px var(--space-lg);
+  }
+
+  .card-answers {
+    width: 15rem;
+    flex: none;
+    align-self: center;
+  }
+
+  .card-word {
+    font-size: min(7rem, 30vh);
+  }
+
+  .card-sentence {
+    font-size: min(3rem, 12vh);
+  }
+
+  .second-try,
+  .chain-say {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+
+  .tap-controls:not(.chain-controls) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .tap-controls button {
+    flex-direction: row;
+    gap: var(--space-sm);
+    min-height: 48px;
+  }
+
+  .practice-audio-button {
+    min-height: 48px;
+  }
+
+  .chain-tile {
+    height: 88px;
+    font-size: 3rem;
+  }
+
+  .card-answers:has(.chain-controls) {
+    width: 20rem;
+  }
+
+  .card-word {
+    margin-block: 0 var(--space-md);
+  }
+
+  .start-panel {
+    padding-block: var(--space-md);
+  }
+
+  .start-panel .sun-mark {
+    display: none;
+  }
+
+  .start-panel > :is(.start-button, .primary-link) {
+    min-height: 56px;
+    margin-top: var(--space-xs);
+  }
+
+  .student-mode {
+    padding-block: 12px;
+  }
 }
 
 /* Drill-loop failure notice: a visible alert, not plain body text, so a
@@ -409,7 +786,7 @@ button,
   background: var(--color-bg-heart);
   border: 2px solid var(--color-accent-heart);
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -421,22 +798,24 @@ button,
   text-decoration: underline;
 }
 
-/* On a card, the notice floats at the top of the screen. It is always visible,
-   and it does not move the answer buttons. */
+/* On a card, the notice floats over the empty top of the card. It is always
+   visible, it does not move the answer buttons, and it leaves the exit clear. */
 .drill-alert-floating {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  inset-inline: 8px;
+  top: calc(env(safe-area-inset-top, 0px) + 80px);
+  inset-inline: 20px;
   z-index: 2;
   max-width: 640px;
   margin: 0 auto;
   padding: var(--space-sm);
 }
 
-/* Completion screen: breathing room between the closing message and the
-   "Back to progress" CTA (rw-ir1). */
-.done-panel .primary-link {
-  margin-top: var(--space-lg);
+/* On its side, a phone has room between the card count and the exit. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .drill-alert-floating {
+    top: 6px;
+    max-width: 23rem;
+  }
 }
 
 /* Protected audio-catalog review surface (operator-only). */
@@ -502,13 +881,13 @@ button,
   align-items: center;
   color: var(--color-text-primary);
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .guardian-brand {
   flex: 0 1 auto;
   font-size: 1.15rem;
-  font-weight: 900;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -574,6 +953,9 @@ button,
 
   .guardian-nav-actions a,
   .guardian-nav-actions button {
+    justify-content: start;
+    padding-inline: 12px;
+    border: 0;
     width: 100%;
     box-sizing: border-box;
   }
@@ -597,7 +979,6 @@ button,
 
 .empty {
   color: var(--color-text-secondary);
-  font-style: italic;
 }
 
 button:disabled {
@@ -770,5 +1151,5 @@ button:disabled {
 
 .diag-table th {
   background: var(--color-bg-app);
-  font-weight: 800;
+  font-weight: 600;
 }

@@ -42,6 +42,9 @@
   --color-accent-mastered:  var(--p-sage);
   --color-accent-heart:     var(--p-rose);
 
+  /* Darker than the heart accent, so it is readable as text. */
+  --color-text-heart: oklch(46% 0.13 20);
+
   --color-border-default: var(--p-border);
 
   /* ---------- spacing ---------- */

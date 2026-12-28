@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { ApiError } from "../api/client";
-import { completePractice, scoreAttempt, startPractice } from "../api/literacy";
+import { completePractice, getStudent, scoreAttempt, startPractice } from "../api/literacy";
 
 vi.mock("../api/literacy", () => ({
   signIn: vi.fn(),
@@ -84,7 +84,7 @@ describe("play and drill routes", () => {
     });
 
     expect(startPractice).toHaveBeenCalledWith("student1");
-    expect(container.textContent).toContain("Today: 2 things");
+    expect(container.textContent).toContain("Today: 2 cards");
 
     await act(async () => {
       container.querySelector("button")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -131,7 +131,8 @@ describe("play and drill routes", () => {
       await flush();
     });
 
-    expect(container.textContent).toContain("Could not save that tap");
+    // "Try again" is a button that marks the word as helped, so the message must not say it.
+    expect(container.querySelector(".drill-alert")?.textContent).toBe("Not saved. Please tap again.");
     expect(container.textContent).toContain("cat");
     // The save-failure message is a visually distinct alert, not plain body
     // text, so a guardian mid-drill notices the tap didn't land (rw-ir1).
@@ -202,14 +203,14 @@ describe("play and drill routes", () => {
     }));
     await open("/play/student1");
     expect(startPractice).toHaveBeenCalledTimes(1);
-    expect(container.textContent).toContain("Today: 2 things");
+    expect(container.textContent).toContain("Today: 2 cards");
   });
 
   it("recovers when the saved round is unreadable", async () => {
     sessionStorage.setItem("literacy.practice.student1", "{bad");
     await open("/play/student1/drill");
     expect(window.location.pathname).toBe("/play/student1");
-    expect(container.textContent).toContain("Today: 2 things");
+    expect(container.textContent).toContain("Today: 2 cards");
   });
 
   it("tells a signed-out guardian to sign in, on the card and on the start screen", async () => {
@@ -243,6 +244,36 @@ describe("play and drill routes", () => {
     await tap('button[data-result="correct"]');
     await tap('button[data-result="correct"]');
     expect(vi.mocked(scoreAttempt).mock.calls.map(([, input]) => [input.item_id, input.assisted])).toEqual([["cat", true], ["mat", false]]);
+  });
+
+  it("names the child on the start screen, and still starts when the name does not load", async () => {
+    await open("/play/student1");
+    expect(container.querySelector(".start-name")?.textContent).toBe("Ada");
+    vi.mocked(getStudent).mockRejectedValueOnce(new Error("down"));
+    await open("/play/student2");
+    expect(container.querySelector(".start-name")).toBeNull();
+    expect(container.querySelector("main button")?.textContent).toBe("Start");
+  });
+
+  it("shows how far the round has gone", async () => {
+    await open("/play/student1");
+    await tap("main button");
+    const width = () => container.querySelector<HTMLElement>(".practice-progress > span")?.style.width;
+    expect(width()).toBe("0%");
+    await tap('button[data-result="correct"]');
+    expect(width()).toBe("50%");
+  });
+
+  it("offers home first and progress second on the finish screen", async () => {
+    await open("/play/student1/done");
+    const links = [...container.querySelectorAll("main a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([["Back to home", "/guardian"], ["See progress", "/guardian/student1"]]);
+  });
+
+  it("hides the reading instructions when practice cannot start", async () => {
+    vi.mocked(startPractice).mockRejectedValueOnce(new ApiError(401, "unauthorized"));
+    await open("/play/student1");
+    expect(container.textContent).not.toContain("out loud");
   });
 
   it("does not suggest a bonus round on the finish screen", async () => {
@@ -311,7 +342,7 @@ describe("play and drill routes", () => {
       await flush();
     });
 
-    expect(container.textContent).toContain("Today: 2 things");
+    expect(container.textContent).toContain("Today: 2 cards");
     // The server owns the round, so the start screen asks for it again.
     expect(startPractice).toHaveBeenCalledTimes(2);
   });

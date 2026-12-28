@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AttemptResult } from "../../api/types";
+import { Icon } from "../Icon";
 import { useScoreOnce, type OnScore } from "./useScoreOnce";
 
 /** Taps this soon after the buttons change are the second half of a double tap. */
@@ -40,29 +41,34 @@ export function CardShell({ label, eyebrow, children, onScore, heard = false, se
 
   return (
     <section className="phonics-card" aria-label={label}>
-      <p className="eyebrow">{eyebrow}</p>
-      {children}
-      <p className="second-try" role="status">{secondTry ? secondTryHint : ""}</p>
-      <div className="tap-controls" aria-label="Guardian tap controls">
-        <button type="button" data-result="correct" disabled={scored} onClick={() => answer("correct")}>Correct</button>
-        {secondTry ? (
-          <button type="button" data-result="incorrect" disabled={scored} onClick={() => answer("incorrect")}>Not yet</button>
-        ) : (
-          <button
-            type="button"
-            data-second-try
-            disabled={scored}
-            onClick={() => {
-              if (isDoubleTap()) return;
-              changedAt.current = Date.now();
-              setSecondTry(true);
-              onSecondTry?.();
-            }}
-          >
-            Try again
-          </button>
-        )}
-        <button type="button" data-result="skipped" disabled={scored} onClick={() => answer("skipped")}>Skip</button>
+      <div className="card-body">
+        <p className="card-task">{eyebrow}</p>
+        {children}
+      </div>
+      <div className="card-answers">
+        <p className="second-try" role="status">{secondTry ? secondTryHint : ""}</p>
+        <div className="tap-controls" aria-label="Guardian tap controls">
+          <button type="button" data-result="correct" disabled={scored} onClick={() => answer("correct")}><Icon name="check" />Correct</button>
+          {secondTry ? (
+            <button type="button" data-result="incorrect" disabled={scored} onClick={() => answer("incorrect")}><Icon name="notYet" />Not yet</button>
+          ) : (
+            <button
+              type="button"
+              data-second-try
+              disabled={scored}
+              onClick={() => {
+                if (isDoubleTap()) return;
+                changedAt.current = Date.now();
+                setSecondTry(true);
+                onSecondTry?.();
+              }}
+            >
+              <Icon name="again" />
+              Try again
+            </button>
+          )}
+          <button type="button" data-result="skipped" disabled={scored} onClick={() => answer("skipped")}><Icon name="skip" />Skip</button>
+        </div>
       </div>
     </section>
   );

@@ -17,6 +17,7 @@ import type { AttemptResult, AuthMeResponse, DiagnosticSummaryRow, ExitMarkers, 
 import { landing, methodology, onboarding, privacyPolicyDraft, productName, support, termsOfUseDraft } from "copy";
 import { ApiError } from "./api/client";
 import { DrillCard } from "./components/cards/DrillCard";
+import { Icon, SunMark } from "./components/Icon";
 import { AudioCatalogRoute } from "./routes/AudioCatalogRoute";
 import { advancePractice, currentCard, loadPractice, savePractice, type ActivePractice } from "./drill/session";
 import "./App.css";
@@ -24,6 +25,8 @@ import "./App.css";
 type FetchStatus = "loading" | "ready" | "error";
 
 type NavigationState = { createdName?: string };
+
+const gradeLabel = (grade: Student["grade"]): string => (grade === "K" ? "Kindergarten" : "1st grade");
 
 const navigate = (path: string, state: NavigationState = {}): void => {
   window.history.pushState(state, "", path);
@@ -105,6 +108,10 @@ function GuardianNav({ guardian, operatorTools }: { guardian: Guardian | null; o
       </div>
     </header>
   );
+}
+
+function BackLink({ href, children }: { href: string; children: string }) {
+  return <a className="back-link" href={href}><Icon name="back" />{children}</a>;
 }
 
 function LandingRoute() {
@@ -290,16 +297,17 @@ function SignInRoute() {
   return (
     <main className="page-shell">
       <section className="panel narrow-panel">
+        <p className="eyebrow">{productName}</p>
         <h1>Sign in</h1>
-        <p>Enter your email and we&apos;ll send a magic link.</p>
+        <p className="muted">Enter your email and we&apos;ll send you a link that signs you in. No password needed.</p>
         <form onSubmit={submit} className="stack">
           <label>
             Email
-            <input name="email" type="email" required />
+            <input name="email" type="email" autoComplete="email" required />
           </label>
           <button type="submit">Send magic link</button>
         </form>
-        {status === "sent" && !devLink && <p role="status">Check your email for the magic link.</p>}
+        {status === "sent" && !devLink && <p className="notice" role="status">Check your email for the magic link.</p>}
         {status === "sent" && devLink && (
           <div role="status" className="dev-magic-link">
             <p className="eyebrow">Dev mode</p>
@@ -307,7 +315,7 @@ function SignInRoute() {
             <a href={devLink}>{devLink}</a>
           </div>
         )}
-        {status === "error" && <p role="alert">We could not send that magic link. Try again.</p>}
+        {status === "error" && <p className="drill-alert" role="alert">We could not send that magic link. Try again.</p>}
       </section>
     </main>
   );
@@ -381,27 +389,32 @@ function GuardianRoute({ operatorTools }: { operatorTools: boolean }) {
   return (
     <main className="page-shell">
       <section className="panel">
-        <h1>Guardian dashboard</h1>
-        <p className="muted">Students you&apos;ve added show up here. Open one to start practice or view progress.</p>
-        {createdName && <p role="status">{createdName} was added to your students.</p>}
-        <div className="actions">
-          <a className="primary-link" href="/guardian/add-student">Add a student</a>
-          {operatorTools && <a href="/guardian/diag">View diagnostics</a>}
-        </div>
+        <h1>{status === "ready" && students.length === 0 ? "Welcome" : "Who’s reading today?"}</h1>
+        {createdName && <p className="notice" role="status">{createdName} was added to your students.</p>}
         {status === "loading" && <p>Loading students…</p>}
-        {status === "error" && <p role="alert">Could not load students. Try refreshing.</p>}
+        {status === "error" && <p className="drill-alert" role="alert">Could not load students. Try refreshing.</p>}
         {status === "ready" && students.length === 0 && (
-          <p className="empty">No students yet. Add your first student to get started.</p>
+          <p className="empty">Add your first student to start practicing.</p>
         )}
         {status === "ready" && students.length > 0 && (
           <ul className="card-list">
             {students.map((student) => (
               <li key={student.id}>
-                <a href={`/guardian/${student.id}`}>{student.display_name}</a>
-                <span>Grade {student.grade}</span>
+                <h2>{student.display_name}</h2>
+                <p className="muted">{gradeLabel(student.grade)}</p>
+                <div className="card-list-actions">
+                  <a className="primary-link" href={`/play/${student.id}`} aria-label={`Practice: ${student.display_name}`}>Practice</a>
+                  <a className="secondary-link" href={`/guardian/${student.id}`} aria-label={`Progress: ${student.display_name}`}>Progress</a>
+                </div>
               </li>
             ))}
           </ul>
+        )}
+        {status !== "loading" && (
+          <div className="actions">
+            <a className={students.length === 0 ? "primary-link" : "quiet-link"} href="/guardian/add-student">Add a student</a>
+            {operatorTools && <a className="quiet-link" href="/guardian/diag">View diagnostics</a>}
+          </div>
         )}
       </section>
     </main>
@@ -428,23 +441,24 @@ function AddStudentRoute() {
   return (
     <main className="page-shell">
       <section className="panel narrow-panel">
+        <BackLink href="/guardian">Students</BackLink>
         <h1>{onboarding.headline}</h1>
         <p className="muted">{onboarding.subtitle}</p>
         <form onSubmit={submit} className="stack">
           <label>
-            Student first name
-            <input name="display_name" required />
+            First name
+            <input name="display_name" autoComplete="off" required />
           </label>
           <label>
             Grade
             <select name="grade" defaultValue="K">
-              <option value="K">K</option>
-              <option value="1">1</option>
+              <option value="K">Kindergarten</option>
+              <option value="1">1st grade</option>
             </select>
           </label>
-          <button type="submit" disabled={status === "submitting"}>Create student</button>
+          <button type="submit" disabled={status === "submitting"}>Add student</button>
         </form>
-        {status === "error" && <p role="alert">Could not create student. Try again.</p>}
+        {status === "error" && <p className="drill-alert" role="alert">Could not create student. Try again.</p>}
       </section>
     </main>
   );
@@ -477,20 +491,20 @@ function StudentDashboardRoute({ studentId }: { studentId: string }) {
   return (
     <main className="page-shell">
       <section className="panel">
+        <BackLink href="/guardian">Students</BackLink>
         <h1>{student ? `${student.display_name}'s progress` : "Student progress"}</h1>
+        {student && <p className="muted">{gradeLabel(student.grade)}</p>}
         {status === "loading" && <p>Loading progress…</p>}
-        {status === "error" && <p role="alert">Could not load student progress.</p>}
+        {status === "error" && <p className="drill-alert" role="alert">Could not load student progress.</p>}
         {status === "ready" && progress && (
           <>
             <div className="actions">
               <a className="primary-link" href={`/play/${studentId}`}>Start practice</a>
-              <a href={`/guardian/${studentId}/settings`}>Settings</a>
             </div>
-            <h2>Overall</h2>
             {progress.total_attempts === 0 ? (
               <p className="empty">No attempts yet. Start today&apos;s practice to begin tracking.</p>
             ) : (
-              <p>
+              <p className="progress-total">
                 {progress.correct} of {progress.total_attempts} correct
                 {accuracyPct !== null ? ` (${accuracyPct}%)` : ""}.
               </p>
@@ -507,6 +521,9 @@ function StudentDashboardRoute({ studentId }: { studentId: string }) {
                           <span className="progress-skill-score">
                             {skill.correct}/{skill.attempts}
                           </span>
+                          <span className="progress-bar" aria-hidden="true">
+                            <span style={{ width: `${skill.attempts ? Math.round((skill.correct / skill.attempts) * 100) : 0}%` }} />
+                          </span>
                         </span>
                       </summary>
                       <p className="progress-skill-description">
@@ -519,18 +536,6 @@ function StudentDashboardRoute({ studentId }: { studentId: string }) {
             )}
           </>
         )}
-      </section>
-    </main>
-  );
-}
-
-function StudentSettingsRoute({ studentId }: { studentId: string }) {
-  return (
-    <main className="page-shell">
-      <section className="panel">
-        <h1>Student settings</h1>
-        <p>Mic practice is off for this foundation slice.</p>
-        <a href={`/guardian/${studentId}`}>Back to progress</a>
       </section>
     </main>
   );
@@ -697,6 +702,19 @@ function SignedOutMessage() {
 function PlayStartRoute({ studentId }: { studentId: string }) {
   const [practice, setPractice] = useState<ActivePractice | null>(null);
   const [status, setStatus] = useState<FetchStatus | "signed-out">("loading");
+  const [name, setName] = useState<string | null>(null);
+
+  // Two children may share a device, so the screen says whose round this is.
+  useEffect(() => {
+    let active = true;
+    setName(null);
+    getStudent(studentId)
+      .then(({ student }) => active && setName(student.display_name))
+      .catch(() => { /* the round starts without a name */ });
+    return () => {
+      active = false;
+    };
+  }, [studentId]);
 
   // The server owns the round, so this screen always asks for it. That picks up
   // a round from another device and never reopens one from an earlier day.
@@ -726,25 +744,28 @@ function PlayStartRoute({ studentId }: { studentId: string }) {
       ? "Today’s practice"
       : practice?.index
         ? `Keep going: ${left} left`
-        : `Today: ${left} ${left === 1 ? "thing" : "things"}`;
+        : `Today: ${left} ${left === 1 ? "card" : "cards"}`;
 
   return (
     <main className="page-shell student-mode">
-      <section className="panel hero-panel">
+      <section className="panel start-panel">
+        <SunMark setting={caughtUp} />
+        {name && <p className="start-name">{name}</p>}
         <h1>{heading}</h1>
-        {!caughtUp && <p>Read each word. Your guardian taps how it went.</p>}
+        {left > 0 && <p>Read each card out loud. Your grown-up taps how it went.</p>}
         {status === "loading" && <p>Getting today&apos;s cards…</p>}
         {status === "error" && <p className="drill-alert" role="alert">Could not start practice. <a href={`/guardian/${studentId}`}>Back</a></p>}
         {status === "signed-out" && <p className="drill-alert" role="alert"><SignedOutMessage /></p>}
         {caughtUp && (
           <>
-            <p className="empty">There is nothing to practice right now. Words come back when it is time to read them again.</p>
-            <a className="primary-link" href={`/guardian/${studentId}`}>Back to progress</a>
+            <p>There is nothing to practice right now. Words come back when it is time to read them again.</p>
+            <a className="primary-link" href="/guardian">Back to home</a>
+            <a className="quiet-link" href={`/guardian/${studentId}`}>See progress</a>
           </>
         )}
         {left > 0 && (
           <>
-            <button type="button" onClick={() => navigate(`/play/${studentId}/drill`)}>Start</button>
+            <button type="button" className="start-button" onClick={() => navigate(`/play/${studentId}/drill`)}>{practice?.index ? "Continue" : "Start"}</button>
             <PracticeExit studentId={studentId} />
           </>
         )}
@@ -805,16 +826,19 @@ function DrillRoute({ studentId }: { studentId: string }) {
   if (!card) return null;
 
   return (
-    <main className="page-shell student-mode">
+    <main className="page-shell student-mode drill-mode">
       <div className="practice-surface">
         <div className="practice-bar">
           <p className="practice-count">Card {practice!.index + 1} of {practice!.session.plan.cards.length}</p>
           <PracticeExit studentId={studentId} disabled={busy} />
         </div>
+        <div className="practice-progress" aria-hidden="true">
+          <span style={{ width: `${Math.round((practice!.index / practice!.session.plan.cards.length) * 100)}%` }} />
+        </div>
         <DrillCard key={`${card.skill_id}:${card.item_id}`} card={card} onScore={onScore} />
         {submitError && (
           <p className="drill-alert drill-alert-floating" role="alert">
-            {submitError === "signed-out" ? <SignedOutMessage /> : "Could not save that tap. Try again."}
+            {submitError === "signed-out" ? <SignedOutMessage /> : "Not saved. Please tap again."}
           </p>
         )}
       </div>
@@ -825,10 +849,12 @@ function DrillRoute({ studentId }: { studentId: string }) {
 function DoneRoute({ studentId }: { studentId: string }) {
   return (
     <main className="page-shell student-mode">
-      <section className="panel hero-panel done-panel">
+      <section className="panel start-panel done-panel">
+        <SunMark setting />
         <h1>You’re done</h1>
         <p>Nice reading today.</p>
-        <a className="primary-link" href={`/guardian/${studentId}`}>Back to progress</a>
+        <a className="primary-link" href="/guardian">Back to home</a>
+        <a className="quiet-link" href={`/guardian/${studentId}`}>See progress</a>
       </section>
     </main>
   );
@@ -859,7 +885,6 @@ function App() {
   else if (path === "/guardian/add-student") route = <AddStudentRoute />;
   else if (path === "/guardian/diag") route = <GuardianDiagRoute />;
   else if (path === "/guardian/audio-catalog") route = <AudioCatalogRoute />;
-  else if (segments[0] === "guardian" && segments[1] && segments[2] === "settings") route = <StudentSettingsRoute studentId={segments[1]} />;
   else if (segments[0] === "guardian" && segments[1]) route = <StudentDashboardRoute studentId={segments[1]} />;
   else if (segments[0] === "play" && segments[1] && segments[2] === "drill") route = <DrillRoute studentId={segments[1]} />;
   else if (segments[0] === "play" && segments[1] && segments[2] === "done") route = <DoneRoute studentId={segments[1]} />;

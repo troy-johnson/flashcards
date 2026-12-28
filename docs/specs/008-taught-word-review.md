@@ -48,10 +48,14 @@ had just said and move up a level. A double tap on "Try again" saved "Correct" o
 
 - The answer buttons stay in one row and do not move. Taps within 400 ms of a button change are ignored.
 - The card count and save errors are always on screen. An expired sign-in shows a sign-in link.
+- A card fills the screen, with the answers at the bottom. On a phone held sideways, the answers sit beside the word.
+- Every answer has an icon and a label. A heart marks the irregular part of a heart word.
+- Home starts practice in one tap for each child, and the start screen names the child.
+- The empty student settings page is removed. This replaces the `/guardian/:studentId/settings` route in Spec 001.
 
 ## Not in this change
 
-A screen for editing the taught list, new content, landscape phone layout, and separate skip reporting.
+A screen for editing the taught list, new content, and separate skip reporting.
 
 ## Open checks
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PracticeCard } from "../../api/types";
 import { createPlaybackController, type PlaybackController } from "../../audio/playback";
+import { HeartMark, Icon } from "../Icon";
 import { CardShell } from "./CardShell";
 import { cardCopy } from "./cardCopy";
 import { splitHeartParts } from "./heartParts";
@@ -67,6 +68,7 @@ function PracticeAudioButton({
         disabled={busy}
         onClick={() => void play()}
       >
+        <Icon name="sound" />
         {busy ? "Playing…" : label}
       </button>
       {error && <p className="practice-audio-error" role="alert">{error}</p>}
@@ -120,7 +122,7 @@ function HeartWordCard({ card, onScore, playback = practicePlayback }: DrillCard
         {segments
           ? segments.map((seg, i) =>
               seg.heart ? (
-                <span key={i} className="heart-part">{seg.text}</span>
+                <span key={i} className="heart-part">{seg.text}<HeartMark /></span>
               ) : (
                 <span key={i}>{seg.text}</span>
               )

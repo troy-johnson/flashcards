@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PracticeCard } from "../../api/types";
 import { createPlaybackController, type PlaybackController } from "../../audio/playback";
 import type { DrillCardProps } from "./DrillCard";
+import { Icon } from "../Icon";
 import { cardCopy } from "./cardCopy";
 import { useScoreOnce } from "./useScoreOnce";
 
@@ -99,47 +100,53 @@ export function WordChainCard({
 
   return (
     <section className="phonics-card" aria-label="Word building practice card">
-      <p className="eyebrow">{cardCopy.chain.eyebrow}</p>
-      <div className="chain-track" style={{ width: letters.length * 128 }}>
-        <div className={`chain-tiles${progress === 100 ? " is-joined" : ""}`} role="group" aria-label={step.text}>
-          {letters.map((letter, i) => {
-            const lit = progress > 0 && progress >= (i / letters.length) * 100;
-            const className = `chain-tile${lit ? " is-lit" : ""}${i === newLetter ? " is-new" : ""}`;
-            return soundFor(letter) ? (
-              <button key={i} type="button" className={className} aria-label={`Hear the sound for ${letter}`} onClick={() => playLetter(letter)}>
-                {letter}
-              </button>
-            ) : (
-              <span key={i} className={className}>{letter}</span>
-            );
-          })}
+      <div className="card-body">
+        <p className="card-task">{cardCopy.chain.eyebrow}</p>
+        <div className="chain-track" style={{ width: letters.length * 128 }}>
+          <div className={`chain-tiles${progress === 100 ? " is-joined" : ""}`} role="group" aria-label={step.text}>
+            {letters.map((letter, i) => {
+              const lit = progress > 0 && progress >= (i / letters.length) * 100;
+              const className = `chain-tile${lit ? " is-lit" : ""}${i === newLetter ? " is-new" : ""}`;
+              return soundFor(letter) ? (
+                <button key={i} type="button" className={className} aria-label={`Hear the sound for ${letter}`} onClick={() => playLetter(letter)}>
+                  {letter}
+                </button>
+              ) : (
+                <span key={i} className={className}>{letter}</span>
+              );
+            })}
+          </div>
+          <input
+            className="chain-slider"
+            type="range"
+            min={0}
+            max={100}
+            value={progress}
+            aria-label={`Slide under the letters in ${step.text}`}
+            onChange={(event) => {
+              stopDemo();
+              setProgress(Number(event.target.value));
+            }}
+          />
         </div>
-        <input
-          className="chain-slider"
-          type="range"
-          min={0}
-          max={100}
-          value={progress}
-          aria-label={`Slide under the letters in ${step.text}`}
-          onChange={(event) => {
-            stopDemo();
-            setProgress(Number(event.target.value));
-          }}
-        />
       </div>
-      <p className="chain-say" role="status">
-        {helped.has(index)
-          ? cardCopy.chain.help(step.say, step.text)
-          : index === 0 ? cardCopy.chain.first : cardCopy.chain.next}
-      </p>
-      <div className="tap-controls chain-controls" aria-label="Guardian tap controls">
-        <button type="button" className="chain-help" disabled={scored} onClick={showHow}>Show how</button>
-        <button type="button" data-result="correct" disabled={scored} onClick={readIt}>Read it</button>
+      <div className="card-answers">
+        <p className="chain-say" role="status">
+          {helped.has(index)
+            ? cardCopy.chain.help(step.say, step.text)
+            : index === 0 ? cardCopy.chain.first : cardCopy.chain.next}
+        </p>
+        <div className="tap-controls chain-controls" aria-label="Guardian tap controls">
+          <button type="button" className="chain-help" disabled={scored} onClick={showHow}><Icon name="sound" />Show how</button>
+          <button type="button" data-result="correct" disabled={scored} onClick={readIt}><Icon name="check" />Read it</button>
+        </div>
+        <div className="chain-foot">
+          <p className="chain-count">Word {index + 1} of {chain.length}</p>
+          <button type="button" className="chain-skip" disabled={scored} onClick={() => { stopDemo(); score("skipped"); }}>
+            Skip this activity
+          </button>
+        </div>
       </div>
-      <button type="button" className="chain-skip" disabled={scored} onClick={() => { stopDemo(); score("skipped"); }}>
-        Skip this activity
-      </button>
-      <p className="chain-count">Word {index + 1} of {chain.length}</p>
     </section>
   );
 }

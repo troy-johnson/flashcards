@@ -40,7 +40,8 @@ flowchart TD
     D -->|"expired / invalid"| B2["Auth error state → back to /signin"]
     E -->|"Add child"| F["Add student  /guardian/add-student<br/>(name + grade K or 1st)"]
     F --> E
-    E -->|"select child"| G["Student dashboard  /guardian/:studentId"]
+    E -->|"Progress"| G["Student dashboard  /guardian/:studentId"]
+    E -->|"Practice"| P["Play start  /play/:studentId"]
 ```
 
 Notes
@@ -68,13 +69,14 @@ holds the device while the guardian taps scoring.
 
 ```mermaid
 flowchart TD
-    A["Student dashboard  /guardian/:id"] -->|"Start practice"| B["Play start  /play/:id<br/>'Today: N things'"]
+    A["Student dashboard  /guardian/:id"] -->|"Start practice"| B["Play start  /play/:id<br/>'Today: N cards'"]
     B -->|"plan has cards → Start (child takes device)"| C["Drill  /play/:id/drill<br/>PhonicsCard: child reads aloud"]
     B -->|"nothing due"| B2["'All caught up' (spec 008)"]
     C -->|"guardian taps correct / incorrect (scoreAttempt)"| C
     C -->|"tap fails to save"| C3["inline retry — drill never advances on unsaved tap"]
     C -->|"last card scored"| D["Done  /play/:id/done<br/>calm finish, no rewards (FR14/15)"]
-    D -->|"Back to progress"| A
+    D -->|"See progress"| A
+    D -->|"Back to home"| H["Home  /guardian"]
 ```
 
 Notes
@@ -122,7 +124,7 @@ Where progress becomes visible:
 | Surface | Route | Who | Shows |
 | --- | --- | --- | --- |
 | Student dashboard | `/guardian/:studentId` | guardian | overall correct/attempts + per-skill breakdown (from diag summary) |
-| Play start | `/play/:studentId` | child + guardian | today's plan size ("Today: N things") |
+| Play start | `/play/:studentId` | child + guardian | today's plan size ("Today: N cards") |
 | Diag report | `/guardian/diag` | operator | sessions, completion, friction rows — the Phase A exit-marker evidence |
 
 Remaining work in this journey
@@ -168,6 +170,3 @@ Every open/in-progress bead maps to a journey or is deliberately non-journey:
 
 - Dashboard per-skill list renders raw `skill_id` codes to guardians; fine for
   family wave, worth a copy pass before educators (folded into `rw-1gz.11` notes).
-- `StudentSettingsRoute` is a stub ("Mic practice is off"); harmless but should
-  either gain content or lose its nav link in the educator polish pass
-  (folded into `rw-1gz.11` notes).
