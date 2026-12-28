@@ -128,9 +128,9 @@ describe("loadSchedulerContent", () => {
     }
   });
 
-  it("exposes daily plan size by grade from scheduler-config.json", () => {
-    expect(content.dailyPlanSizeByGrade.K).toBe(16);
-    expect(content.dailyPlanSizeByGrade["1"]).toBe(22);
+  it("exposes round size and the daily new-card limit from scheduler-config.json", () => {
+    expect(content.dailyPlanSizeByGrade).toEqual({ K: 10, "1": 10 });
+    expect(content.newPerDay).toBe(5);
   });
 
   it("validates that every item references a known skill", () => {
