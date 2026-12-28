@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import type { AttemptResult, PracticeCard } from "../../api/types";
+import type { PracticeCard } from "../../api/types";
 import { createPlaybackController, type PlaybackController } from "../../audio/playback";
+import { HeartMark, Icon } from "../Icon";
 import { CardShell } from "./CardShell";
 import { cardCopy } from "./cardCopy";
 import { splitHeartParts } from "./heartParts";
+import type { OnScore } from "./useScoreOnce";
 import { WordChainCard } from "./WordChainCard";
 
 export type DrillCardProps = {
   card: PracticeCard;
-  onScore: (result: AttemptResult) => void | Promise<void>;
+  onScore: OnScore;
   playback?: PlaybackController | undefined;
 };
 
@@ -18,6 +20,8 @@ const practicePlayback = createPlaybackController();
 function usePracticeAudio(card: PracticeCard, playback: PlaybackController) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Set as soon as playback starts, because the child may answer before it ends. */
+  const [heard, setHeard] = useState(false);
   const requestIdRef = useRef(0);
 
   useEffect(
@@ -33,15 +37,17 @@ function usePracticeAudio(card: PracticeCard, playback: PlaybackController) {
     requestIdRef.current = requestId;
     setBusy(true);
     setError(null);
+    setHeard(true);
     const result = await playback.play({ kind: "tts", text: card.speech_text ?? card.text });
     if (requestIdRef.current !== requestId) return;
     if (result.status === "failed" || result.status === "unavailable") {
       setError("Could not play that audio. You can keep practicing.");
+      setHeard(heard);
     }
     setBusy(false);
   };
 
-  return { busy, error, play };
+  return { busy, error, heard, play };
 }
 
 function PracticeAudioButton({
@@ -62,6 +68,7 @@ function PracticeAudioButton({
         disabled={busy}
         onClick={() => void play()}
       >
+        <Icon name="sound" />
         {busy ? "Playing…" : label}
       </button>
       {error && <p className="practice-audio-error" role="alert">{error}</p>}
@@ -107,6 +114,7 @@ function HeartWordCard({ card, onScore, playback = practicePlayback }: DrillCard
       label="Heart word practice card"
       eyebrow={cardCopy.heart.eyebrow}
       onScore={onScore}
+      heard={audio.heard}
       secondTryHint={cardCopy.secondTry.listen}
       onSecondTry={() => void audio.play()}
     >
@@ -114,7 +122,7 @@ function HeartWordCard({ card, onScore, playback = practicePlayback }: DrillCard
         {segments
           ? segments.map((seg, i) =>
               seg.heart ? (
-                <span key={i} className="heart-part">{seg.text}</span>
+                <span key={i} className="heart-part">{seg.text}<HeartMark /></span>
               ) : (
                 <span key={i}>{seg.text}</span>
               )
@@ -134,6 +142,7 @@ function FluencyCard({ card, onScore, playback = practicePlayback }: DrillCardPr
       label="Fluency practice card"
       eyebrow={cardCopy.fluency.eyebrow}
       onScore={onScore}
+      heard={audio.heard}
       secondTryHint={cardCopy.secondTry.listenSentence}
       onSecondTry={() => void audio.play()}
     >
@@ -150,6 +159,7 @@ function PhonicsCard({ card, onScore, playback = practicePlayback }: DrillCardPr
       label="Phonics practice card"
       eyebrow={cardCopy.phonics.eyebrow}
       onScore={onScore}
+      heard={audio.heard}
       secondTryHint={cardCopy.secondTry.listen}
       onSecondTry={() => void audio.play()}
     >

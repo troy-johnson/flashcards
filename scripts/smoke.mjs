@@ -66,14 +66,14 @@ try {
   await page.fill("input[name=display_name]", "Ada");
   await page.selectOption("select[name=grade]", "K");
   const responsePromise = page.waitForResponse((r) => r.url().endsWith("/students") && r.request().method() === "POST", { timeout: 10000 }).catch((e) => ({ status: () => "no-response", _err: e.message }));
-  await page.getByRole("button", { name: "Create student" }).click();
+  await page.getByRole("button", { name: "Add student" }).click();
   const res = await responsePromise;
   console.log("[debug] POST /students =", res.status?.() ?? res);
-  await page.waitForSelector("text=Ada is ready");
+  await page.waitForSelector("text=Ada was added");
   ok("created student Ada");
 
   // 4. Open dashboard
-  await page.click("a:has-text('Open dashboard')");
+  await page.click("a[aria-label='Progress: Ada']");
   await page.waitForSelector("text=Start practice");
   ok("opened student dashboard");
 
@@ -81,7 +81,7 @@ try {
   await page.click("a:has-text('Start practice')");
   await page.waitForSelector("h1:has-text('Today:')");
   const todayHeader = await page.textContent("h1");
-  if (!/Today: \d+ things/.test(todayHeader || "")) fail(`play start header: ${todayHeader}`);
+  if (!/Today: \d+ cards?/.test(todayHeader || "")) fail(`play start header: ${todayHeader}`);
   ok(`play start: ${todayHeader.trim()}`);
   await page.click("button:has-text('Start')");
   await page.waitForSelector(".phonics-card");

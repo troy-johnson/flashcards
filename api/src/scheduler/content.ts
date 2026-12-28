@@ -69,6 +69,8 @@ export type SchedulerContent = {
   itemsById: Record<string, SchedulerItem>;
   itemsBySkill: Record<string, SchedulerItem[]>;
   dailyPlanSizeByGrade: Record<string, number>;
+  /** Most never-seen cards a student may meet in one day (spec 008). */
+  newPerDay: number;
 };
 
 /**
@@ -114,5 +116,5 @@ export function loadSchedulerContent(sources: SchedulerContentSources = {}): Sch
 
   const dailyPlanSizeByGrade = { ...(schedulerConfig.daily_plan as Record<string, number>) };
 
-  return { skills, units, itemsById, itemsBySkill, dailyPlanSizeByGrade };
+  return { skills, units, itemsById, itemsBySkill, dailyPlanSizeByGrade, newPerDay: schedulerConfig.new_per_day };
 }

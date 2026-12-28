@@ -19,6 +19,7 @@ const resetDb = async () => {
 type PracticeSession = {
   id: string;
   student_id: string;
+  answered_item_ids: string[];
   plan: {
     cards: {
       item_id: string;
@@ -30,24 +31,13 @@ type PracticeSession = {
 };
 type MasteryRow = { level: number; streak: number; ease: number; due_at: string; last_seen_at: string };
 
-const K_REVIEW_SKILLS = [
-  "pa_k_u1_isolate_initial_sound",
-  "pa_k_u1_blend_two_sound",
-  "phonics_k_u1_consonants_mstp",
-  "phonics_k_u1_short_a",
-  "phonics_k_u1_cvc_blend_short_a",
-  "heart_k_u1_batch_01",
-  "fluency_k_u1_cvc_sentences",
-  "pa_k_u2_segment_three_sound",
-  "phonics_k_u2_consonants_ncdg",
-  "phonics_k_u2_short_o",
-  "phonics_k_u2_cvc_blend_short_o",
-  "fluency_k_u2_cvc_sentences"
-];
-
-const startSessionFor = async (studentId: string): Promise<PracticeSession> => {
-  const start = await SELF.fetch(`https://api.test/practice/${studentId}/start`, { method: "POST", headers: { cookie: "session=s_diag" } });
-  expect(start.status).toBe(201);
+const startSessionFor = async (studentId: string, body?: Record<string, unknown>): Promise<PracticeSession> => {
+  const start = await SELF.fetch(`https://api.test/practice/${studentId}/start`, {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie: "session=s_diag" },
+    ...(body && { body: JSON.stringify(body) })
+  });
+  expect([200, 201]).toContain(start.status);
   const started = await start.json<{ practice_session: PracticeSession }>();
   return started.practice_session;
 };
@@ -83,11 +73,28 @@ const attemptCount = async () =>
   (await env.DB.prepare("SELECT COUNT(*) AS n FROM attempt WHERE student_id = ?").bind("student1").first<{ n: number }>())!.n;
 
 const addDaysIso = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString();
-const insertAttemptStatement = (id: string, studentId: string, skillId: string, itemId: string, scoredAt: string) =>
-  env.DB.prepare(
-    `INSERT INTO attempt (id, practice_session_id, student_id, skill_id, item_id, result, scoring_source, duration_ms, shown_at, scored_at)
-     VALUES (?, ?, ?, ?, ?, 'correct', 'guardian_tap', ?, ?, ?)`
-  ).bind(id, "history_session", studentId, skillId, itemId, 1000, scoredAt, scoredAt);
+
+const CARD = { skill_id: "phonics_k_u1_short_a", item_id: "phonics_k_u1_short_a_mat" };
+let sessionCount = 0;
+/** Stores a session directly, so a test can choose its cards and start time. */
+const seedSession = async (cards: { skill_id: string; item_id: string }[], startedAt = new Date().toISOString()) => {
+  const id = `seeded_${++sessionCount}`;
+  await env.DB.prepare("INSERT INTO practice_session (id, student_id, plan_json, started_at) VALUES (?, 'student1', ?, ?)")
+    .bind(id, JSON.stringify({ cards }), startedAt).run();
+  return id;
+};
+/** Answers CARD in a session of its own, because each session keeps one answer per card. */
+const answerCard = async (body: Record<string, unknown>) =>
+  postAttempt(await seedSession([CARD]), { ...CARD, duration_ms: 1000, ...body });
+const setTaught = (studentId: string, itemIds: unknown) =>
+  SELF.fetch(`https://api.test/students/${studentId}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", cookie: "session=s_diag" },
+    body: JSON.stringify({ prefs_json: { taught_item_ids: itemIds } })
+  });
+const seedMastery = (itemId: string, skillId: string, level: number, streak: number, dueAt: string) =>
+  env.DB.prepare("INSERT INTO item_mastery (student_id, item_id, skill_id, level, streak, due_at, last_seen_at) VALUES ('student1', ?, ?, ?, ?, ?, ?)")
+    .bind(itemId, skillId, level, streak, dueAt, addDaysIso(dueAt, -1)).run();
 
 const diagnosticsRequest = (configuredEmail: string | undefined, cookie?: string) => {
   const bindings = { ...env } as Env;
@@ -271,135 +278,13 @@ describe("practice and diagnostic routes", () => {
       expect.objectContaining({ id: firstGradeStudent.id, display_name: "Noah", grade: "1" })
     ]));
 
-    const startedAt = "2026-01-01T00:00:00.000Z";
-    await env.DB.prepare("INSERT INTO practice_session (id, student_id, plan_json, started_at) VALUES (?, ?, ?, ?)")
-      .bind("sibling_history_session", firstGradeStudent.id, JSON.stringify({ cards: [] }), startedAt).run();
-    const statements = [];
-    let n = 0;
-    for (const skillId of K_REVIEW_SKILLS) {
-      for (let i = 0; i < 4; i++) {
-        const scoredAt = new Date(Date.parse(startedAt) + n * 1000).toISOString();
-        statements.push(
-          env.DB.prepare(
-            `INSERT INTO attempt (id, practice_session_id, student_id, skill_id, item_id, result, scoring_source, duration_ms, shown_at, scored_at)
-             VALUES (?, ?, ?, ?, ?, 'correct', 'guardian_tap', ?, ?, ?)`
-          ).bind(`sibling_review_${n}`, "sibling_history_session", firstGradeStudent.id, skillId, `${skillId}_item`, 1000, scoredAt, scoredAt)
-        );
-        n++;
-      }
-    }
-    await env.DB.batch(statements);
-
     const kSession = await startSessionFor(kStudent.id);
     const firstGradeSession = await startSessionFor(firstGradeStudent.id);
 
     expect(kSession.student_id).toBe(kStudent.id);
     expect(kSession.plan.cards.length).toBeGreaterThan(0);
-    for (const card of kSession.plan.cards) {
-      expect(card.skill_id).toMatch(/^(pa|phonics|heart|fluency)_k_/);
-    }
     expect(firstGradeSession.student_id).toBe(firstGradeStudent.id);
     expect(firstGradeSession.plan.cards.length).toBeGreaterThan(0);
-    expect(firstGradeSession.plan.cards[0]?.skill_id).toBe("phonics_1_u1_alphabet_review");
-    for (const card of firstGradeSession.plan.cards) {
-      expect(card.skill_id).toMatch(/^(phonics|heart|fluency)_1_/);
-    }
-  });
-
-  it("uses 1st-grade review history when starting and persisting scheduler plans", async () => {
-    const startedAt = "2026-01-01T00:00:00.000Z";
-    await env.DB.prepare("INSERT INTO practice_session (id, student_id, plan_json, started_at) VALUES (?, ?, ?, ?)")
-      .bind("history_session", "student2", JSON.stringify({ cards: [] }), startedAt).run();
-
-    const statements = [];
-    for (let i = 0; i < 4; i++) {
-      const scoredAt = new Date(Date.parse(startedAt) + i * 1000).toISOString();
-      statements.push(insertAttemptStatement(`review_pass_${i}`, "student2", "pa_k_u1_blend_two_sound", "pa_k_u1_chain_short_a_01", scoredAt));
-    }
-    for (let i = 0; i < 200; i++) {
-      const scoredAt = new Date(Date.parse(startedAt) + 10_000 + i * 1000).toISOString();
-      statements.push(insertAttemptStatement(`noise_${i}`, "student2", "noise_skill", "noise_item", scoredAt));
-    }
-    await env.DB.batch(statements);
-
-    const session = await startSessionFor("student2");
-    expect(session.student_id).toBe("student2");
-    expect(session.plan.cards[0]?.skill_id).toBe("phonics_k_u1_short_a");
-    expect(session.plan.cards.some((card) => card.skill_id === "pa_k_u1_blend_two_sound")).toBe(false);
-
-    const stored = await env.DB.prepare("SELECT plan_json FROM practice_session WHERE id = ?").bind(session.id).first<{ plan_json: string }>();
-    expect(JSON.parse(stored!.plan_json)).toEqual(session.plan);
-  });
-
-  it("serves 1st-grade active content when a 1st grader has exhausted the K-review path", async () => {
-    const startedAt = "2026-01-01T00:00:00.000Z";
-    await env.DB.prepare("INSERT INTO practice_session (id, student_id, plan_json, started_at) VALUES (?, ?, ?, ?)")
-      .bind("history_session", "student2", JSON.stringify({ cards: [] }), startedAt).run();
-    const statements = [];
-    let n = 0;
-    for (const skillId of K_REVIEW_SKILLS) {
-      for (let i = 0; i < 4; i++) {
-        const scoredAt = new Date(Date.parse(startedAt) + n * 1000).toISOString();
-        statements.push(insertAttemptStatement(`rp_${n}`, "student2", skillId, `${skillId}_item`, scoredAt));
-        n++;
-      }
-    }
-    await env.DB.batch(statements);
-
-    const start = await SELF.fetch("https://api.test/practice/student2/start", { method: "POST", headers: { cookie: "session=s_diag" } });
-    expect(start.status).toBe(201);
-    const body = await start.json<{ practice_session: { plan: { cards: { skill_id: string }[] } }; terminal_reason?: string }>();
-    expect(body.practice_session.plan.cards).toHaveLength(22);
-    expect(body.practice_session.plan.cards[0]?.skill_id).toBe("phonics_1_u1_alphabet_review");
-    expect(body.terminal_reason).toBeUndefined();
-  });
-
-  it("surfaces a terminal reason only at the true end of the K plus 1st-grade sequence", async () => {
-    const startedAt = "2026-01-01T00:00:00.000Z";
-    await env.DB.prepare("INSERT INTO practice_session (id, student_id, plan_json, started_at) VALUES (?, ?, ?, ?)")
-      .bind("history_session", "student2", JSON.stringify({ cards: [] }), startedAt).run();
-    const allPracticeableSkills = [
-      "pa_k_u1_blend_two_sound",
-      "phonics_k_u1_short_a",
-      "phonics_k_u1_cvc_blend_short_a",
-      "heart_k_u1_batch_01",
-      "fluency_k_u1_cvc_sentences",
-      "phonics_k_u2_consonants_ncdg",
-      "phonics_k_u2_cvc_blend_short_o",
-      "fluency_k_u2_cvc_sentences",
-      "phonics_1_u1_alphabet_review",
-      "phonics_1_u1_short_i",
-      "phonics_1_u1_short_e_u",
-      "heart_1_u1_batch_01",
-      "fluency_1_u1_short_vowel_sentences"
-    ];
-    const statements = [];
-    let n = 0;
-    for (const skillId of allPracticeableSkills) {
-      for (let i = 0; i < 4; i++) {
-        const scoredAt = new Date(Date.parse(startedAt) + n * 1000).toISOString();
-        statements.push(insertAttemptStatement(`end_${n}`, "student2", skillId, `${skillId}_item`, scoredAt));
-        n++;
-      }
-    }
-    await env.DB.batch(statements);
-
-    const start = await SELF.fetch("https://api.test/practice/student2/start", { method: "POST", headers: { cookie: "session=s_diag" } });
-    expect(start.status).toBe(201);
-    const body = await start.json<{ practice_session: { plan: { cards: unknown[] } }; terminal_reason?: string }>();
-    expect(body.practice_session.plan.cards).toHaveLength(0);
-    expect(body.terminal_reason).toBe("review_complete_no_active_content");
-  });
-
-  it("omits the terminal reason for a normal (non-exhausted) start", async () => {
-    const kStart = await SELF.fetch("https://api.test/practice/student1/start", { method: "POST", headers: { cookie: "session=s_diag" } });
-    const firstGradeStart = await SELF.fetch("https://api.test/practice/student2/start", { method: "POST", headers: { cookie: "session=s_diag" } });
-    const kBody = await kStart.json<{ practice_session: { plan: { cards: unknown[] } }; terminal_reason?: string }>();
-    const firstGradeBody = await firstGradeStart.json<{ practice_session: { plan: { cards: unknown[] } }; terminal_reason?: string }>();
-    expect(kBody.practice_session.plan.cards.length).toBeGreaterThan(0);
-    expect(kBody.terminal_reason).toBeUndefined();
-    expect(firstGradeBody.practice_session.plan.cards.length).toBeGreaterThan(0);
-    expect(firstGradeBody.terminal_reason).toBeUndefined();
   });
 
   it("rejects non-guardian-tap scoring sources and gates diagnostics", async () => {
@@ -437,58 +322,6 @@ describe("practice and diagnostic routes", () => {
     expect(forged.status).toBe(400);
   });
 
-  it("upserts skill and item mastery across correct/incorrect/skipped transitions", async () => {
-    const session = await startSession();
-    const card = session.plan.cards[0]!;
-    const attempt = (result: string, duration_ms: number) =>
-      postAttempt(session.id, { skill_id: card.skill_id, item_id: card.item_id, result, duration_ms });
-
-    // 1. first correct → streak 1, level 1, ease 2.5, due_at = scored_at + 1 day
-    expect((await attempt("correct", 1200)).status).toBe(201);
-    for (const row of await masteryRowsFor(card)) {
-      expect(row).not.toBeNull();
-      expect(row!.streak).toBe(1);
-      expect(row!.level).toBe(1);
-      expect(row!.ease).toBe(2.5);
-      expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 1));
-    }
-
-    // 2. second consecutive correct → streak 2, level 2, due_at = scored_at + 2 days
-    expect((await attempt("correct", 1200)).status).toBe(201);
-    for (const row of await masteryRowsFor(card)) {
-      expect(row!.streak).toBe(2);
-      expect(row!.level).toBe(2);
-      expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 2));
-    }
-
-    // 3. incorrect → streak 0, level max(0, 2-1)=1, due_at = scored_at + 1 day
-    expect((await attempt("incorrect", 1500)).status).toBe(201);
-    for (const row of await masteryRowsFor(card)) {
-      expect(row!.streak).toBe(0);
-      expect(row!.level).toBe(1);
-      expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 1));
-    }
-
-    // 4. correct again, then skipped → streak and level unchanged, and the card
-    //    rests for 3 days (spec 007) instead of returning at the next session.
-    expect((await attempt("correct", 900)).status).toBe(201);
-    const beforeSkip = await masteryRowsFor(card);
-    expect((await attempt("skipped", 800)).status).toBe(201);
-    for (const row of await masteryRowsFor(card)) {
-      expect(row!.streak).toBe(beforeSkip[0]!.streak);
-      expect(row!.level).toBe(beforeSkip[0]!.level);
-      expect(row!.due_at).toBe(addDaysIso(row!.last_seen_at, 3));
-    }
-  });
-
-  it("does not bring a skipped new card back at the next session (spec 007)", async () => {
-    const session = await startSession();
-    const card = session.plan.cards[0]!;
-    expect((await postAttempt(session.id, { skill_id: card.skill_id, item_id: card.item_id, result: "skipped", duration_ms: 500 })).status).toBe(201);
-    const next = await startSession();
-    expect(next.plan.cards.map((c) => c.item_id)).not.toContain(card.item_id);
-  });
-
   it("sends recorded letter sounds only to the designated operator's family (spec 007)", async () => {
     type SoundCard = { chain?: unknown; letter_sounds?: Record<string, string> };
     const chainCard = (plan: PracticeSession["plan"]) => (plan.cards as SoundCard[]).find((c) => c.chain)!;
@@ -519,8 +352,8 @@ describe("practice and diagnostic routes", () => {
       // last_seen_at is the real server scored_at (within the request window), not epoch 0 / null / far future.
       expect(seen).toBeGreaterThanOrEqual(before);
       expect(seen).toBeLessThanOrEqual(after);
-      // due_at is exactly one interval (level 1 => +1 day) past that same base.
-      expect(Date.parse(row!.due_at)).toBe(seen + 86_400_000);
+      // due_at is exactly one interval (level 1 => 12 hours) past that same base.
+      expect(Date.parse(row!.due_at)).toBe(seen + 12 * 3_600_000);
     }
   });
 
@@ -556,5 +389,133 @@ describe("practice and diagnostic routes", () => {
     expect(await attemptCount()).toBe(0);
     expect(await skillRow()).toBeNull();
     expect(await itemRow()).toBeNull();
+  });
+});
+
+describe("family review rules (spec 008)", () => {
+  beforeEach(resetDb);
+
+  const hoursUntilDue = (row: MasteryRow | null) => (Date.parse(row!.due_at) - Date.parse(row!.last_seen_at)) / 3_600_000;
+  const state = async () => {
+    const rows = await masteryRowsFor(CARD);
+    expect({ ...rows[0] }).toEqual({ ...rows[1] }); // skill and item move together
+    return { level: rows[1]!.level, streak: rows[1]!.streak, hours: hoursUntilDue(rows[1]!) };
+  };
+  const today = () => new Date(Date.now() - 6 * 3_600_000).toISOString();
+
+  it("moves levels and spaces reviews 12 hours short of whole days", async () => {
+    await answerCard({ result: "correct" });
+    expect(await state()).toEqual({ level: 1, streak: 1, hours: 12 });
+    await answerCard({ result: "correct" });
+    expect(await state()).toEqual({ level: 2, streak: 2, hours: 36 });
+    await answerCard({ result: "correct" });
+    expect(await state()).toEqual({ level: 3, streak: 3, hours: 84 });
+    await answerCard({ result: "correct" });
+    expect(await state()).toEqual({ level: 4, streak: 4, hours: 156 });
+    await answerCard({ result: "incorrect" });
+    expect(await state()).toEqual({ level: 3, streak: 0, hours: 12 });
+    await answerCard({ result: "skipped" });
+    expect(await state()).toEqual({ level: 3, streak: 0, hours: 84 });
+  });
+
+  it("rests a skipped new card instead of offering it again", async () => {
+    await answerCard({ result: "skipped" });
+    expect(await state()).toEqual({ level: 0, streak: 0, hours: 60 });
+  });
+
+  it("holds the level of a helped answer, brings the card back next day, and leaves it out of the score", async () => {
+    await answerCard({ result: "correct" });
+    await answerCard({ result: "correct" });
+    expect((await answerCard({ result: "correct", assisted: true })).status).toBe(201);
+    expect(await state()).toEqual({ level: 2, streak: 0, hours: 12 });
+
+    const res = await SELF.fetch("https://api.test/students/student1/progress", { headers: { cookie: "session=s_diag" } });
+    const { progress } = await res.json<{ progress: { total_attempts: number; correct: number; skills: { correct: number }[] } }>();
+    expect(progress).toMatchObject({ total_attempts: 3, correct: 2, skills: [{ correct: 2 }] });
+  });
+
+  it("counts a missed helped answer as a miss", async () => {
+    await answerCard({ result: "correct" });
+    await answerCard({ result: "incorrect", assisted: true });
+    expect(await state()).toEqual({ level: 0, streak: 0, hours: 12 });
+  });
+
+  it("saves one answer per card when a tap is sent again, even after the session is complete", async () => {
+    const id = await seedSession([CARD]);
+    const first = await postAttempt(id, { ...CARD, result: "correct", duration_ms: 900 });
+    expect(first.status).toBe(201);
+    const again = await postAttempt(id, { ...CARD, result: "incorrect", duration_ms: 900 });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(await first.json());
+    await env.DB.prepare("UPDATE practice_session SET completed_at = ? WHERE id = ?").bind(new Date().toISOString(), id).run();
+    expect((await postAttempt(id, { ...CARD, result: "correct", duration_ms: 900 })).status).toBe(200);
+    expect(await attemptCount()).toBe(1);
+    expect((await state()).level).toBe(1);
+  });
+
+  it("saves one answer when two devices send the same card together", async () => {
+    const id = await seedSession([CARD]);
+    const statuses = (await Promise.all([1, 2, 3].map(() => postAttempt(id, { ...CARD, result: "correct", duration_ms: 900 })))).map((r: Response) => r.status);
+    expect(statuses.sort()).toEqual([200, 200, 201]);
+    expect(await attemptCount()).toBe(1);
+    expect((await state()).level).toBe(1);
+  });
+
+  it("limits cards to the taught list, and rejects a malformed list", async () => {
+    const list = ["phonics_k_u1_short_a_mat", "heart_k_u1_the"];
+    expect((await setTaught("student1", list)).status).toBe(200);
+    expect((await startSession()).plan.cards.map((c) => c.item_id).sort()).toEqual([...list].sort());
+    expect((await setTaught("student1", "mat")).status).toBe(400);
+    expect((await setTaught("student1", ["not_a_card"])).status).toBe(400);
+  });
+
+  it("resumes today's unfinished round on another device", async () => {
+    const first = await startSessionFor("student1", { day_start: today() });
+    const card = first.plan.cards[0]!;
+    await postAttempt(first.id, { skill_id: card.skill_id, item_id: card.item_id, result: "correct", assisted: true, duration_ms: 900 });
+    const second = await startSessionFor("student1", { day_start: today() });
+    expect(second.id).toBe(first.id);
+    expect(second.answered_item_ids).toEqual([card.item_id]);
+    expect(second.plan).toEqual(first.plan);
+  });
+
+  it("does not resume a round from an earlier day", async () => {
+    const old = await seedSession([CARD], addDaysIso(new Date().toISOString(), -1));
+    const session = await startSessionFor("student1", { day_start: today() });
+    expect(session.id).not.toBe(old);
+    expect(session.plan.cards).toHaveLength(5);
+  });
+
+  it("does not resume a round that holds a card no longer on the taught list", async () => {
+    const old = await seedSession([CARD]);
+    await setTaught("student1", ["heart_k_u1_the"]);
+    const session = await startSession();
+    expect(session.id).not.toBe(old);
+    expect(session.plan.cards.map((c) => c.item_id)).toEqual(["heart_k_u1_the"]);
+  });
+
+  it("adds no new cards to a second round, and closes a round whose finish was lost", async () => {
+    await seedMastery("heart_k_u1_the", "heart_k_u1_batch_01", 1, 0, addDaysIso(new Date().toISOString(), -1));
+    const first = await seedSession([CARD]);
+    await postAttempt(first, { ...CARD, result: "correct", duration_ms: 900 });
+    const second = await startSessionFor("student1", { day_start: today() });
+    expect(second.id).not.toBe(first);
+    expect(second.plan.cards.map((c) => c.item_id)).toEqual(["heart_k_u1_the"]);
+    const closed = await env.DB.prepare("SELECT completed_at FROM practice_session WHERE id = ?").bind(first).first<{ completed_at: string | null }>();
+    expect(closed!.completed_at).not.toBeNull();
+  });
+
+  it("stores no session when there is nothing to practice", async () => {
+    await setTaught("student1", []);
+    const session = await startSession();
+    expect(session.plan.cards).toEqual([]);
+    const stored = await env.DB.prepare("SELECT COUNT(*) AS n FROM practice_session").first<{ n: number }>();
+    expect(stored!.n).toBe(0);
+  });
+
+  it.each(["not a date", "2020-01-01T00:00:00.000Z", "2999-01-01T00:00:00.000Z", 7])("ignores an unusable day_start: %s", async (dayStart) => {
+    await answerCard({ result: "correct" });
+    // The fallback is the last 12 hours, so today's answer still blocks new cards.
+    expect((await startSessionFor("student1", { day_start: dayStart })).plan.cards).toEqual([]);
   });
 });

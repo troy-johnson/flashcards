@@ -3,7 +3,8 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { completePractice, scoreAttempt, startPractice } from "../api/literacy";
+import { ApiError } from "../api/client";
+import { completePractice, getStudent, scoreAttempt, startPractice } from "../api/literacy";
 
 vi.mock("../api/literacy", () => ({
   signIn: vi.fn(),
@@ -23,7 +24,8 @@ vi.mock("../api/literacy", () => ({
           { skill_id: "phonics_k_u1_short_a", item_id: "cat", text: "cat" },
           { skill_id: "phonics_k_u1_short_a", item_id: "mat", text: "mat" }
         ]
-      }
+      },
+      answered_item_ids: []
     }
   })),
   scoreAttempt: vi.fn(async () => ({ attempt: { id: "attempt1", scoring_source: "guardian_tap" } })),
@@ -42,6 +44,9 @@ describe("play and drill routes", () => {
   let root: Root;
 
   beforeEach(() => {
+    let now = 1_800_000_000_000;
+    // Each read of the clock moves one second, so taps are never inside the double-tap window.
+    vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
     sessionStorage.clear();
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -51,8 +56,25 @@ describe("play and drill routes", () => {
   afterEach(() => {
     root.unmount();
     container.remove();
+    vi.mocked(Date.now).mockRestore();
     vi.clearAllMocks();
   });
+
+  const open = async (path: string) => {
+    await act(async () => {
+      root.render(<App />);
+      window.history.pushState({}, "", path);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      await flush();
+    });
+    await act(flush);
+  };
+  const tap = async (selector: string) => {
+    await act(async () => {
+      container.querySelector<HTMLElement>(selector)!.click();
+      await flush();
+    });
+  };
 
   it("starts a plan, scores guardian taps, advances cards, and reaches done", async () => {
     window.history.pushState({}, "", "/play/student1");
@@ -62,7 +84,7 @@ describe("play and drill routes", () => {
     });
 
     expect(startPractice).toHaveBeenCalledWith("student1");
-    expect(container.textContent).toContain("Today: 2 things");
+    expect(container.textContent).toContain("Today: 2 cards");
 
     await act(async () => {
       container.querySelector("button")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -109,7 +131,8 @@ describe("play and drill routes", () => {
       await flush();
     });
 
-    expect(container.textContent).toContain("Could not save that tap");
+    // "Try again" is a button that marks the word as helped, so the message must not say it.
+    expect(container.querySelector(".drill-alert")?.textContent).toBe("Not saved. Please tap again.");
     expect(container.textContent).toContain("cat");
     // The save-failure message is a visually distinct alert, not plain body
     // text, so a guardian mid-drill notices the tap didn't land (rw-ir1).
@@ -144,22 +167,119 @@ describe("play and drill routes", () => {
     expect(exitPractice(container)).toBeNull();
   });
 
-  it("shows an all-caught-up state at the true end of the learning sequence", async () => {
-    (startPractice as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-      practice_session: { id: "empty", student_id: "student1", plan: { cards: [] } },
-      terminal_reason: "review_complete_no_active_content"
+  it("says all caught up when nothing is due, and saves no empty round", async () => {
+    vi.mocked(startPractice).mockResolvedValueOnce({
+      practice_session: { id: "empty", student_id: "student1", plan: { cards: [] }, answered_item_ids: [] }
     });
-
-    window.history.pushState({}, "", "/play/student1");
-    await act(async () => {
-      root.render(<App />);
-      await flush();
-    });
+    await open("/play/student1");
 
     expect(container.querySelector("h1")?.textContent).toBe("All caught up");
-    expect(container.textContent).toContain("nothing to practice today");
     expect(container.querySelector('a[href="/guardian/student1"]')).not.toBeNull();
     expect(exitPractice(container)).toBeNull();
+    expect(practiceCache()).toBeNull();
+  });
+
+  it("continues an unfinished round from the first unanswered card", async () => {
+    vi.mocked(startPractice).mockResolvedValueOnce({
+      practice_session: {
+        id: "practice1",
+        student_id: "student1",
+        plan: { cards: ["cat", "mat", "sat"].map((text) => ({ skill_id: "phonics_k_u1_short_a", item_id: text, text })) },
+        answered_item_ids: ["cat"]
+      }
+    });
+    await open("/play/student1");
+    expect(container.querySelector("h1")?.textContent).toBe("Keep going: 2 left");
+    await tap("main button");
+    expect(container.querySelector(".card-word")?.textContent).toBe("mat");
+    expect(container.querySelector(".practice-count")?.textContent).toBe("Card 2 of 3");
+  });
+
+  it("asks the server again instead of trusting a round this tab saved earlier", async () => {
+    sessionStorage.setItem("literacy.practice.student1", JSON.stringify({
+      session: { id: "yesterday", student_id: "student1", plan: { cards: [{ skill_id: "s", item_id: "old", text: "old" }] } },
+      index: 0,
+      shown_at: "2026-07-12T00:00:00.000Z"
+    }));
+    await open("/play/student1");
+    expect(startPractice).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("Today: 2 cards");
+  });
+
+  it("recovers when the saved round is unreadable", async () => {
+    sessionStorage.setItem("literacy.practice.student1", "{bad");
+    await open("/play/student1/drill");
+    expect(window.location.pathname).toBe("/play/student1");
+    expect(container.textContent).toContain("Today: 2 cards");
+  });
+
+  it("tells a signed-out guardian to sign in, on the card and on the start screen", async () => {
+    await open("/play/student1");
+    await tap("main button");
+    vi.mocked(scoreAttempt).mockRejectedValueOnce(new ApiError(401, "unauthorized"));
+    await tap('button[data-result="correct"]');
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("signed out");
+    expect(alert?.querySelector('a[href="/signin"]')).not.toBeNull();
+    expect(container.querySelector(".card-word")?.textContent).toBe("cat");
+
+    vi.mocked(startPractice).mockRejectedValueOnce(new ApiError(401, "unauthorized"));
+    await open("/play/student1");
+    expect(container.querySelector('[role="alert"] a[href="/signin"]')).not.toBeNull();
+  });
+
+  it("goes back to the start screen when the round was finished on another device", async () => {
+    await open("/play/student1");
+    await tap("main button");
+    vi.mocked(scoreAttempt).mockRejectedValueOnce(new ApiError(409, "practice session completed"));
+    await tap('button[data-result="correct"]');
+    expect(window.location.pathname).toBe("/play/student1");
+    expect(startPractice).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends whether the child was helped", async () => {
+    await open("/play/student1");
+    await tap("main button");
+    await tap("button[data-second-try]");
+    await tap('button[data-result="correct"]');
+    await tap('button[data-result="correct"]');
+    expect(vi.mocked(scoreAttempt).mock.calls.map(([, input]) => [input.item_id, input.assisted])).toEqual([["cat", true], ["mat", false]]);
+  });
+
+  it("names the child on the start screen, and still starts when the name does not load", async () => {
+    await open("/play/student1");
+    expect(container.querySelector(".start-name")?.textContent).toBe("Ada");
+    vi.mocked(getStudent).mockRejectedValueOnce(new Error("down"));
+    await open("/play/student2");
+    expect(container.querySelector(".start-name")).toBeNull();
+    expect(container.querySelector("main button")?.textContent).toBe("Start");
+  });
+
+  it("shows how far the round has gone", async () => {
+    await open("/play/student1");
+    await tap("main button");
+    const width = () => container.querySelector<HTMLElement>(".practice-progress > span")?.style.width;
+    expect(width()).toBe("0%");
+    await tap('button[data-result="correct"]');
+    expect(width()).toBe("50%");
+  });
+
+  it("offers home first and progress second on the finish screen", async () => {
+    await open("/play/student1/done");
+    const links = [...container.querySelectorAll("main a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([["Back to home", "/guardian"], ["See progress", "/guardian/student1"]]);
+  });
+
+  it("hides the reading instructions when practice cannot start", async () => {
+    vi.mocked(startPractice).mockRejectedValueOnce(new ApiError(401, "unauthorized"));
+    await open("/play/student1");
+    expect(container.textContent).not.toContain("out loud");
+  });
+
+  it("does not suggest a bonus round on the finish screen", async () => {
+    await open("/play/student1/done");
+    expect(container.textContent).toContain("You’re done");
+    expect(container.textContent).not.toMatch(/bonus/i);
   });
 
   it("still reaches the finish screen when completion telemetry fails (best-effort)", async () => {
@@ -222,9 +342,9 @@ describe("play and drill routes", () => {
       await flush();
     });
 
-    expect(container.textContent).toContain("Today: 2 things");
-    expect(startPractice).toHaveBeenCalledTimes(1);
-    expect(practiceCache()).toBe(cachedBeforeExit);
+    expect(container.textContent).toContain("Today: 2 cards");
+    // The server owns the round, so the start screen asks for it again.
+    expect(startPractice).toHaveBeenCalledTimes(2);
   });
 
   it("exits an unanswered drill card without scoring, advancing, or clearing it", async () => {
@@ -394,10 +514,10 @@ describe("play and drill routes", () => {
     expect(exitPractice(container)).toBeNull();
 
     await act(async () => {
-      resolveStart({ practice_session: { id: "empty", student_id: "student1", plan: { cards: [] } } });
+      resolveStart({ practice_session: { id: "empty", student_id: "student1", plan: { cards: [] }, answered_item_ids: [] } });
       await flush();
     });
-    expect(container.textContent).toContain("No cards available");
+    expect(container.textContent).toContain("All caught up");
     expect(exitPractice(container)).toBeNull();
 
     await act(async () => {

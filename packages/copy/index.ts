@@ -27,7 +27,7 @@ export const landing = {
   steps: [
     {
       title: "Set up your child.",
-      body: "First name, grade, a few preferences. About a minute."
+      body: "First name and grade. That’s all we need."
     },
     {
       title: "Sit together for 8–10 minutes a day.",
@@ -162,7 +162,7 @@ export const methodology = {
 
 export const onboarding = {
   headline: "Add your child",
-  subtitle: "First name, grade, a few preferences. About a minute."
+  subtitle: "First name and grade. That’s all we need."
 } as const;
 
 export const magicLinkEmail = {

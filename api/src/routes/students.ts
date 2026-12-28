@@ -7,6 +7,8 @@ import type { StudentRow } from "../db/schema";
 import { loadSchedulerContent } from "../scheduler/content";
 import type { AuthenticatedGuardian, Env } from "../types";
 
+const schedulerContent = loadSchedulerContent();
+
 const createSchema = z.object({
   display_name: z.string().trim().min(1),
   grade: z.enum(["K", "1"]),
@@ -16,7 +18,10 @@ const createSchema = z.object({
 const patchSchema = z.object({
   display_name: z.string().trim().min(1).optional(),
   grade: z.enum(["K", "1"]).optional(),
-  prefs_json: z.record(z.unknown()).optional()
+  prefs_json: z
+    .object({ taught_item_ids: z.array(z.string().refine((id) => id in schedulerContent.itemsById)).optional() })
+    .passthrough()
+    .optional()
 });
 
 const serializeStudent = (row: StudentRow) => ({
@@ -51,7 +56,7 @@ export const resolveProgressMetadata = (metadata?: ProgressMetadataInput) => {
 };
 
 const progressMetadataBySkill = new Map(
-  loadSchedulerContent().skills.map((skill) => [
+  schedulerContent.skills.map((skill) => [
     skill.skill_id,
     {
       display_name: skill.display_name,
@@ -101,12 +106,16 @@ studentRoutes.get("/:id/progress", async (c) => {
   if (!ownedStudent) return c.text("not found", 404);
 
   const { results } = await c.env.DB.prepare(
-    `SELECT skill_id,
+    // A correct answer counts only when the child read it without help (spec 008).
+    `SELECT a.skill_id,
             COUNT(*) AS attempts,
-            SUM(CASE WHEN result = 'correct' THEN 1 ELSE 0 END) AS correct
-       FROM attempt
-      WHERE student_id = ?
-      GROUP BY skill_id`
+            SUM(CASE WHEN a.result = 'correct'
+                      AND json_extract(p.plan_json, '$.assisted."' || a.item_id || '"') IS NULL
+                     THEN 1 ELSE 0 END) AS correct
+       FROM attempt a
+       JOIN practice_session p ON p.id = a.practice_session_id
+      WHERE a.student_id = ?
+      GROUP BY a.skill_id`
   )
     .bind(studentId)
     .all<{ skill_id: string; attempts: number; correct: number }>();

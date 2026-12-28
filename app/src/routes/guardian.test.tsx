@@ -384,12 +384,14 @@ describe("guardian and sign-in routes", () => {
       await flush();
     });
 
-    const mayaLink = container.querySelector('a[href="/guardian/student_k"]');
-    const noahLink = container.querySelector('a[href="/guardian/student_1"]');
-    expect(mayaLink?.textContent).toBe("Maya");
-    expect(noahLink?.textContent).toBe("Noah");
-    expect(mayaLink?.closest("li")?.textContent).toContain("Grade K");
-    expect(noahLink?.closest("li")?.textContent).toContain("Grade 1");
+    const rows = [...container.querySelectorAll(".card-list > li")];
+    expect(rows.map((row) => row.querySelector("h2")?.textContent)).toEqual(["Maya", "Noah"]);
+    expect(rows[0]?.textContent).toContain("Kindergarten");
+    expect(rows[1]?.textContent).toContain("1st grade");
+    // Practice is one tap from home, and each link says whose it is.
+    const links = (row?: Element) => [...(row?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")]);
+    expect(links(rows[0])).toEqual([["/play/student_k", "Practice: Maya"], ["/guardian/student_k", "Progress: Maya"]]);
+    expect(links(rows[1])).toEqual([["/play/student_1", "Practice: Noah"], ["/guardian/student_1", "Progress: Noah"]]);
 
     await act(async () => {
       window.history.pushState({}, "", "/guardian/student_k");
@@ -408,6 +410,17 @@ describe("guardian and sign-in routes", () => {
     expect(getStudent).toHaveBeenCalledWith("student_1");
     expect(container.textContent).toContain("Noah's progress");
     expect(container.querySelector('a[href="/play/student_1"]')?.textContent).toBe("Start practice");
+  });
+
+  it("has no empty settings page: the old address shows progress", async () => {
+    window.history.pushState({}, "", "/guardian/student1/settings");
+    await act(async () => {
+      root.render(<App />);
+      await flush();
+    });
+    expect(container.querySelector("h1")?.textContent).toBe("Ada's progress");
+    expect(container.querySelector('a[href$="/settings"]')).toBeNull();
+    expect(container.querySelector('a.back-link[href="/guardian"]')).not.toBeNull();
   });
 
   it("creates a student from /guardian/add-student", async () => {
@@ -438,7 +451,7 @@ describe("guardian and sign-in routes", () => {
     await act(async () => root.render(<App />));
 
     expect(container.querySelector("h1")?.textContent).toBe("Add your child");
-    expect(container.textContent).toContain("First name, grade, a few preferences. About a minute.");
+    expect(container.textContent).toContain("First name and grade. That’s all we need.");
   });
 
   it("stays on the add-student form when creation fails", async () => {

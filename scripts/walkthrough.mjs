@@ -82,7 +82,7 @@ const tour = async (browser, label, dir, viewport, recordVideo) => {
 
   await page.fill('input[name="display_name"]', `Demo ${label}`);
   await page.selectOption('select[name="grade"]', "K");
-  await page.click('button:has-text("Create student")');
+  await page.click('button:has-text("Add student")');
   await Promise.race([
     page.waitForSelector('[role="status"]', { timeout: 5000 }).catch(() => null),
     page.waitForSelector('[role="alert"]', { timeout: 5000 }).catch(() => null)
@@ -103,10 +103,6 @@ const tour = async (browser, label, dir, viewport, recordVideo) => {
   await page.goto(`${APP}/guardian/${studentId}`);
   await page.waitForLoadState("networkidle");
   await shot(page, dir, "08-student-dashboard");
-
-  await page.goto(`${APP}/guardian/${studentId}/settings`);
-  await page.waitForLoadState("networkidle");
-  await shot(page, dir, "09-student-settings");
 
   // Practice flow -----------------------------------------------------
   await page.goto(`${APP}/play/${studentId}`);
