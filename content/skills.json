@@ -143,5 +143,142 @@
       "phonics_1_u1_short_e_u",
       "heart_1_u1_batch_01"
     ]
+  },
+  {
+    "skill_id": "phonics_1_u2_ck",
+    "display_name": "Read ck words",
+    "guardian_description": "Reads words that end in ck, as in “duck.” The two letters make one sound.",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u1_short_e_u"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_double_letters",
+    "display_name": "Read words with double letters",
+    "guardian_description": "Reads words that end in ll, ss, ff, or zz, such as “bell” and “buzz.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_ck"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_sh",
+    "display_name": "Read sh words",
+    "guardian_description": "Reads words with sh, as in “ship” and “fish.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_double_letters"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_ch",
+    "display_name": "Read ch words",
+    "guardian_description": "Reads words with ch, as in “chip” and “rich.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_sh"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_th",
+    "display_name": "Read th words",
+    "guardian_description": "Reads words with th, as in “this” and “bath.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_ch"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_wh",
+    "display_name": "Read wh words",
+    "guardian_description": "Reads words with wh, as in “which.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_th"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_ng",
+    "display_name": "Read ng words",
+    "guardian_description": "Reads words that end in ng, as in “ring” and “song.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_wh"
+    ]
+  },
+  {
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "display_name": "Read letter-team sentences",
+    "guardian_description": "Reads short sentences with letter pairs such as sh, ch, th, wh, ng, and ck.",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_ng",
+      "fluency_1_u1_short_vowel_sentences"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_s_blends",
+    "display_name": "Read words that start with s blends",
+    "guardian_description": "Reads words that start with s and another consonant, such as “stop” and “swim.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u2_ng"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_l_blends",
+    "display_name": "Read words that start with l blends",
+    "guardian_description": "Reads words that start with a consonant and l, such as “flag” and “clap.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u3_s_blends"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_r_blends",
+    "display_name": "Read words that start with r blends",
+    "guardian_description": "Reads words that start with a consonant and r, such as “frog” and “trip.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u3_l_blends"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_end_blends",
+    "display_name": "Read words with end blends",
+    "guardian_description": "Reads words that end in two consonant sounds, such as “jump” and “hand.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u3_r_blends"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_nk",
+    "display_name": "Read nk words",
+    "guardian_description": "Reads words that end in nk, as in “pink.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u3_end_blends"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_five_sounds",
+    "display_name": "Read five-sound words",
+    "guardian_description": "Reads longer words with five sounds, such as “stamp” and “spring.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u3_nk"
+    ]
+  },
+  {
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "display_name": "Read sentences with blends",
+    "guardian_description": "Reads short sentences with longer words, such as “frog” and “jump.”",
+    "grade": "1",
+    "prerequisites": [
+      "phonics_1_u3_five_sounds",
+      "fluency_1_u2_letter_team_sentences"
+    ]
   }
 ]

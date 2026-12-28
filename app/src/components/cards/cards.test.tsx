@@ -43,6 +43,14 @@ describe("DrillCard mode rendering (002i rw-qjk)", () => {
     });
   };
 
+  it("tells the word style how many letters it must fit", async () => {
+    const letters = () => container.querySelector<HTMLElement>(".card-word")?.style.getPropertyValue("--letters");
+    await render({ skill_id: "phonics_1_u3_five_sounds", item_id: "w1", text: "shrimp", kind: "phonics" });
+    expect(letters()).toBe("6");
+    await render({ skill_id: "heart_1_u1_batch_01", item_id: "w2", text: "because", kind: "heart", irregular_parts: ["au"] });
+    expect(letters()).toBe("7");
+  });
+
   it("renders canonical PA instructions as distinct guardian and child regions", async () => {
     await render({
       skill_id: "pa_k_u1_blend_two_sound",

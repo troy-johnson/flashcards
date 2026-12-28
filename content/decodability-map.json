@@ -98,5 +98,84 @@
   {
     "skill_id": "fluency_1_u1_short_vowel_sentences",
     "graphemes": []
+  },
+  {
+    "skill_id": "phonics_1_u2_ck",
+    "graphemes": [
+      "ck"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_double_letters",
+    "graphemes": [
+      "ll",
+      "ss",
+      "ff",
+      "zz"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_sh",
+    "graphemes": [
+      "sh"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_ch",
+    "graphemes": [
+      "ch"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_th",
+    "graphemes": [
+      "th"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_wh",
+    "graphemes": [
+      "wh"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u2_ng",
+    "graphemes": [
+      "ng"
+    ]
+  },
+  {
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "graphemes": []
+  },
+  {
+    "skill_id": "phonics_1_u3_s_blends",
+    "graphemes": []
+  },
+  {
+    "skill_id": "phonics_1_u3_l_blends",
+    "graphemes": []
+  },
+  {
+    "skill_id": "phonics_1_u3_r_blends",
+    "graphemes": []
+  },
+  {
+    "skill_id": "phonics_1_u3_end_blends",
+    "graphemes": []
+  },
+  {
+    "skill_id": "phonics_1_u3_nk",
+    "graphemes": [
+      "nk"
+    ]
+  },
+  {
+    "skill_id": "phonics_1_u3_five_sounds",
+    "graphemes": []
+  },
+  {
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "graphemes": []
   }
 ]

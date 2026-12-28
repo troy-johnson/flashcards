@@ -1882,5 +1882,1065 @@
     "item_id": "fluency_1_u1_the_fox_can_run",
     "skill_id": "fluency_1_u1_short_vowel_sentences",
     "text": "The fox can run."
+  },
+  {
+    "item_id": "phonics_1_u2_ck_back",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "back"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_pack",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "pack"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_sack",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "sack"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_neck",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "neck"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_deck",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "deck"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_kick",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "kick"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_pick",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "pick"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_sick",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "sick"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_rock",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "rock"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_sock",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "sock"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_lock",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "lock"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_duck",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "duck"
+  },
+  {
+    "item_id": "phonics_1_u2_ck_luck",
+    "skill_id": "phonics_1_u2_ck",
+    "text": "luck"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_bell",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "bell"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_tell",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "tell"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_sell",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "sell"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_well",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "well"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_hill",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "hill"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_fill",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "fill"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_will",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "will"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_miss",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "miss"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_kiss",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "kiss"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_mess",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "mess"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_off",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "off"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_puff",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "puff"
+  },
+  {
+    "item_id": "phonics_1_u2_double_letters_buzz",
+    "skill_id": "phonics_1_u2_double_letters",
+    "text": "buzz"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_ship",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "ship"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_shop",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "shop"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_shut",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "shut"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_shed",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "shed"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_shot",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "shot"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_shell",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "shell"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_fish",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "fish"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_dish",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "dish"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_wish",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "wish"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_cash",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "cash"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_dash",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "dash"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_mash",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "mash"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_rush",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "rush"
+  },
+  {
+    "item_id": "phonics_1_u2_sh_hush",
+    "skill_id": "phonics_1_u2_sh",
+    "text": "hush"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_chip",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "chip"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_chop",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "chop"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_chin",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "chin"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_chat",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "chat"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_chug",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "chug"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_check",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "check"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_chick",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "chick"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_rich",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "rich"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_such",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "such"
+  },
+  {
+    "item_id": "phonics_1_u2_ch_much",
+    "skill_id": "phonics_1_u2_ch",
+    "text": "much"
+  },
+  {
+    "item_id": "phonics_1_u2_th_this",
+    "skill_id": "phonics_1_u2_th",
+    "text": "this"
+  },
+  {
+    "item_id": "phonics_1_u2_th_that",
+    "skill_id": "phonics_1_u2_th",
+    "text": "that"
+  },
+  {
+    "item_id": "phonics_1_u2_th_them",
+    "skill_id": "phonics_1_u2_th",
+    "text": "them"
+  },
+  {
+    "item_id": "phonics_1_u2_th_then",
+    "skill_id": "phonics_1_u2_th",
+    "text": "then"
+  },
+  {
+    "item_id": "phonics_1_u2_th_than",
+    "skill_id": "phonics_1_u2_th",
+    "text": "than"
+  },
+  {
+    "item_id": "phonics_1_u2_th_with",
+    "skill_id": "phonics_1_u2_th",
+    "text": "with"
+  },
+  {
+    "item_id": "phonics_1_u2_th_thin",
+    "skill_id": "phonics_1_u2_th",
+    "text": "thin"
+  },
+  {
+    "item_id": "phonics_1_u2_th_thick",
+    "skill_id": "phonics_1_u2_th",
+    "text": "thick"
+  },
+  {
+    "item_id": "phonics_1_u2_th_bath",
+    "skill_id": "phonics_1_u2_th",
+    "text": "bath"
+  },
+  {
+    "item_id": "phonics_1_u2_th_path",
+    "skill_id": "phonics_1_u2_th",
+    "text": "path"
+  },
+  {
+    "item_id": "phonics_1_u2_th_math",
+    "skill_id": "phonics_1_u2_th",
+    "text": "math"
+  },
+  {
+    "item_id": "phonics_1_u2_th_moth",
+    "skill_id": "phonics_1_u2_th",
+    "text": "moth"
+  },
+  {
+    "item_id": "phonics_1_u2_wh_which",
+    "skill_id": "phonics_1_u2_wh",
+    "text": "which"
+  },
+  {
+    "item_id": "phonics_1_u2_wh_whip",
+    "skill_id": "phonics_1_u2_wh",
+    "text": "whip"
+  },
+  {
+    "item_id": "phonics_1_u2_wh_whiz",
+    "skill_id": "phonics_1_u2_wh",
+    "text": "whiz"
+  },
+  {
+    "item_id": "phonics_1_u2_wh_whack",
+    "skill_id": "phonics_1_u2_wh",
+    "text": "whack"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_ring",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "ring"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_sing",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "sing"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_king",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "king"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_wing",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "wing"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_thing",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "thing"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_bang",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "bang"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_hang",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "hang"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_rang",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "rang"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_sang",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "sang"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_long",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "long"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_song",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "song"
+  },
+  {
+    "item_id": "phonics_1_u2_ng_lung",
+    "skill_id": "phonics_1_u2_ng",
+    "text": "lung"
+  },
+  {
+    "item_id": "fluency_1_u2_the_fish_is_in_the_dish",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "The fish is in the dish."
+  },
+  {
+    "item_id": "fluency_1_u2_i_wish_i_had_a_ship",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "I wish I had a ship."
+  },
+  {
+    "item_id": "fluency_1_u2_the_duck_sat_on_a_rock",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "The duck sat on a rock."
+  },
+  {
+    "item_id": "fluency_1_u2_that_is_a_big_ring",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "That is a big ring."
+  },
+  {
+    "item_id": "fluency_1_u2_which_sock_is_wet",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "Which sock is wet?"
+  },
+  {
+    "item_id": "fluency_1_u2_the_king_can_sing_a_song",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "The king can sing a song."
+  },
+  {
+    "item_id": "fluency_1_u2_we_will_rush_to_the_shop",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "We will rush to the shop."
+  },
+  {
+    "item_id": "fluency_1_u2_she_has_a_thick_bun",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "She has a thick bun."
+  },
+  {
+    "item_id": "fluency_1_u2_the_moth_is_on_the_shed",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "The moth is on the shed."
+  },
+  {
+    "item_id": "fluency_1_u2_he_will_chop_the_log",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "He will chop the log."
+  },
+  {
+    "item_id": "fluency_1_u2_the_bell_rang",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "The bell rang."
+  },
+  {
+    "item_id": "fluency_1_u2_can_you_kick_with_me",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "Can you kick with me?"
+  },
+  {
+    "item_id": "fluency_1_u2_this_is_a_long_path",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "This is a long path."
+  },
+  {
+    "item_id": "fluency_1_u2_they_had_such_a_big_dish",
+    "skill_id": "fluency_1_u2_letter_team_sentences",
+    "text": "They had such a big dish."
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_stop",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "stop"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_step",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "step"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_stuck",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "stuck"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_stick",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "stick"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_spin",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "spin"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_spot",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "spot"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_spell",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "spell"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_snap",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "snap"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_snack",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "snack"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_skip",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "skip"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_skin",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "skin"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_swim",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "swim"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_swing",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "swing"
+  },
+  {
+    "item_id": "phonics_1_u3_s_blends_still",
+    "skill_id": "phonics_1_u3_s_blends",
+    "text": "still"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_flag",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "flag"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_flat",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "flat"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_clap",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "clap"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_clip",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "clip"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_clock",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "clock"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_class",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "class"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_plan",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "plan"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_plug",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "plug"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_plus",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "plus"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_glad",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "glad"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_glass",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "glass"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_black",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "black"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_block",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "block"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_slip",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "slip"
+  },
+  {
+    "item_id": "phonics_1_u3_l_blends_sled",
+    "skill_id": "phonics_1_u3_l_blends",
+    "text": "sled"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_grab",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "grab"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_grin",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "grin"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_grass",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "grass"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_trip",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "trip"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_trap",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "trap"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_truck",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "truck"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_drip",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "drip"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_drop",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "drop"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_drum",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "drum"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_dress",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "dress"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_crab",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "crab"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_crash",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "crash"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_frog",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "frog"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_fresh",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "fresh"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_bring",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "bring"
+  },
+  {
+    "item_id": "phonics_1_u3_r_blends_brush",
+    "skill_id": "phonics_1_u3_r_blends",
+    "text": "brush"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_and",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "and"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_end",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "end"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_hand",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "hand"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_sand",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "sand"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_send",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "send"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_pond",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "pond"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_fast",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "fast"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_last",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "last"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_best",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "best"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_nest",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "nest"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_just",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "just"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_must",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "must"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_jump",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "jump"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_lamp",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "lamp"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_camp",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "camp"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_help",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "help"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_milk",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "milk"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_belt",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "belt"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_gift",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "gift"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_left",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "left"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_soft",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "soft"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_ask",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "ask"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_desk",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "desk"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_mask",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "mask"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_went",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "went"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_tent",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "tent"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_hunt",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "hunt"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_next",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "next"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_lunch",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "lunch"
+  },
+  {
+    "item_id": "phonics_1_u3_end_blends_bench",
+    "skill_id": "phonics_1_u3_end_blends",
+    "text": "bench"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_pink",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "pink"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_sink",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "sink"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_wink",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "wink"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_think",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "think"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_bank",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "bank"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_tank",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "tank"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_thank",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "thank"
+  },
+  {
+    "item_id": "phonics_1_u3_nk_junk",
+    "skill_id": "phonics_1_u3_nk",
+    "text": "junk"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_stamp",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "stamp"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_stand",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "stand"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_plant",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "plant"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_blast",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "blast"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_trust",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "trust"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_crust",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "crust"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_print",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "print"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_frost",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "frost"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_drift",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "drift"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_twist",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "twist"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_spend",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "spend"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_slept",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "slept"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_drink",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "drink"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_blank",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "blank"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_split",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "split"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_splash",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "splash"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_strap",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "strap"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_string",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "string"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_spring",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "spring"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_strong",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "strong"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_branch",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "branch"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_crunch",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "crunch"
+  },
+  {
+    "item_id": "phonics_1_u3_five_sounds_shrimp",
+    "skill_id": "phonics_1_u3_five_sounds",
+    "text": "shrimp"
+  },
+  {
+    "item_id": "fluency_1_u3_the_frog_can_jump",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "The frog can jump."
+  },
+  {
+    "item_id": "fluency_1_u3_i_will_help_my_friend",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "I will help my friend."
+  },
+  {
+    "item_id": "fluency_1_u3_we_can_swim_in_the_pond",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "We can swim in the pond."
+  },
+  {
+    "item_id": "fluency_1_u3_the_truck_is_stuck_in_the_sand",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "The truck is stuck in the sand."
+  },
+  {
+    "item_id": "fluency_1_u3_stand_next_to_the_lamp",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "Stand next to the lamp."
+  },
+  {
+    "item_id": "fluency_1_u3_he_left_his_lunch_on_the_desk",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "He left his lunch on the desk."
+  },
+  {
+    "item_id": "fluency_1_u3_can_you_clap_and_sing",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "Can you clap and sing?"
+  },
+  {
+    "item_id": "fluency_1_u3_the_black_cat_ran_fast",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "The black cat ran fast."
+  },
+  {
+    "item_id": "fluency_1_u3_we_went_to_camp",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "We went to camp."
+  },
+  {
+    "item_id": "fluency_1_u3_drop_the_stick_in_the_trash",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "Drop the stick in the trash."
+  },
+  {
+    "item_id": "fluency_1_u3_i_think_this_is_the_best_gift",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "I think this is the best gift."
+  },
+  {
+    "item_id": "fluency_1_u3_did_the_clock_stop",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "Did the clock stop?"
+  },
+  {
+    "item_id": "fluency_1_u3_she_will_plant_it_next_to_the_bench",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "She will plant it next to the bench."
+  },
+  {
+    "item_id": "fluency_1_u3_the_crab_hid_in_the_sand",
+    "skill_id": "fluency_1_u3_blend_sentences",
+    "text": "The crab hid in the sand."
   }
 ]
